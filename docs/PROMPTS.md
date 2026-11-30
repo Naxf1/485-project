@@ -33,7 +33,7 @@ Read both files fully before starting. We will build this using
 - Keep progress in `specs/tasks.md` (checkboxes). Before each step, read it to
   see what's done. After each step, tick the box, commit and push. If you time out,
   this file tells the next session where to continue.
-- Use only `AGENTS.md` for project rules. Do NOT create `CLAUDE.md`.
+- Use only `AGENTS.md` for project rules.
 - Never build anything in the "Non-Goals" section. Use synthetic data only.
 - Never commit secrets (API keys go in `.env`, which must be in `.gitignore`;
   add a `.env.example` instead).

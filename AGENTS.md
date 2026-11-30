@@ -1,7 +1,6 @@
 # AGENTS.md — Project rules
 
 > Single source of project rules for every AI agent and human working in this repository.
-> Do **not** create `CLAUDE.md` or any other agent rule file. This file is the only one.
 
 ## 1. Project
 
