@@ -1,4 +1,4 @@
-import type { Priority } from '../lib/constants';
+import type { Priority } from '../lib/constants.js';
 
 const URGENT_PATTERNS: readonly RegExp[] = [
   /\bspark/i,

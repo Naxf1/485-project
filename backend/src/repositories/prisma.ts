@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import type { Category, Priority, Role, TicketStatus } from '../lib/constants';
+import type { Category, Priority, Role, TicketStatus } from '../lib/constants.js';
 import type {
   AgentRunRecord,
   AuditEntry,
@@ -7,8 +7,8 @@ import type {
   Technician,
   Ticket,
   User,
-} from '../domain/types';
-import type { Repos, TicketFilter } from './types';
+} from '../domain/types.js';
+import type { Repos, TicketFilter } from './types.js';
 
 interface TicketRow {
   id: string;

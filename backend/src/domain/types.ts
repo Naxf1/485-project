@@ -1,4 +1,4 @@
-import type { Category, Priority, Role, TicketStatus } from '../lib/constants';
+import type { Category, Priority, Role, TicketStatus } from '../lib/constants.js';
 
 export interface User {
   id: string;

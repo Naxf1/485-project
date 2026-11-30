@@ -1,4 +1,4 @@
-import { CATEGORIES, PRIORITIES } from '../lib/constants';
+import { CATEGORIES, PRIORITIES } from '../lib/constants.js';
 
 export interface ToolDefinition {
   type: 'function';

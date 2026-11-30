@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { requireRole } from '../middleware';
-import type { AppContext } from '../context';
+import { requireRole } from '../middleware.js';
+import type { AppContext } from '../context.js';
 
 export function technicianRoutes(ctx: AppContext): Router {
   const router = Router();

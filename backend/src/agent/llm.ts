@@ -1,4 +1,4 @@
-import type { ToolName } from './tools/index';
+import type { ToolName } from './tools/index.js';
 
 export type LlmMessage =
   | { role: 'system'; content: string }

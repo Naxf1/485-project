@@ -1,4 +1,4 @@
-import type { Category, TicketStatus } from '../lib/constants';
+import type { Category, TicketStatus } from '../lib/constants.js';
 import type {
   AgentRunRecord,
   AuditEntry,
@@ -6,8 +6,8 @@ import type {
   Technician,
   Ticket,
   User,
-} from '../domain/types';
-import type { Repos, TicketFilter } from './types';
+} from '../domain/types.js';
+import type { Repos, TicketFilter } from './types.js';
 
 export interface SeedData {
   users?: User[];

@@ -1,4 +1,4 @@
-import type { TicketStatus } from '../lib/constants';
+import type { TicketStatus } from '../lib/constants.js';
 
 export const ALLOWED_TRANSITIONS: Record<TicketStatus, readonly TicketStatus[]> = {
   New: ['Triaged', 'Assigned', 'Duplicate'],

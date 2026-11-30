@@ -1,5 +1,5 @@
-import type { SeedData } from '../src/repositories/in-memory';
-import type { Suggestion, Ticket, Technician, User } from '../src/domain/types';
+import type { SeedData } from '../src/repositories/in-memory.js';
+import type { Suggestion, Ticket, Technician, User } from '../src/domain/types.js';
 
 const HOUR = 3_600_000;
 

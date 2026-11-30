@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { AGENT_TIMEOUT_MS, CATEGORIES, MAX_REPLY_LENGTH, MAX_TOOL_CALLS, PRIORITIES } from '../lib/constants';
-import type { Category } from '../lib/constants';
-import { findDuplicate } from '../domain/duplicate';
-import { stripInstructions } from '../domain/injection';
-import type { AgentOutcome, AgentRunRecord, Suggestion, Ticket } from '../domain/types';
-import type { Repos } from '../repositories/types';
-import type { LlmClient, LlmMessage } from './llm';
-import { SYSTEM_PROMPT } from './prompt';
-import { executeTool, isToolName } from './tools/index';
-import type { ToolName } from './tools/index';
+import { AGENT_TIMEOUT_MS, CATEGORIES, MAX_REPLY_LENGTH, MAX_TOOL_CALLS, PRIORITIES } from '../lib/constants.js';
+import type { Category } from '../lib/constants.js';
+import { findDuplicate } from '../domain/duplicate.js';
+import { stripInstructions } from '../domain/injection.js';
+import type { AgentOutcome, AgentRunRecord, Suggestion, Ticket } from '../domain/types.js';
+import type { Repos } from '../repositories/types.js';
+import type { LlmClient, LlmMessage } from './llm.js';
+import { SYSTEM_PROMPT } from './prompt.js';
+import { executeTool, isToolName } from './tools/index.js';
+import type { ToolName } from './tools/index.js';
 
 const SuggestionDraftSchema = z.object({
   category: z.enum(CATEGORIES),

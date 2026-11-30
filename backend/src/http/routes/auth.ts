@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { signToken } from '../../lib/token';
-import type { AppContext } from '../context';
+import { signToken } from '../../lib/token.js';
+import type { AppContext } from '../context.js';
 
 export function authRoutes(ctx: AppContext): Router {
   const router = Router();

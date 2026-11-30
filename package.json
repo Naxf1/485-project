@@ -15,9 +15,13 @@
     "db:generate": "prisma generate --schema backend/prisma/schema.prisma",
     "db:push": "prisma db push --schema backend/prisma/schema.prisma",
     "db:seed": "tsx backend/prisma/seed.ts",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "turso:setup": "tsx backend/prisma/turso-setup.ts && tsx backend/prisma/seed.ts",
+    "postinstall": "prisma generate --schema backend/prisma/schema.prisma"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@prisma/adapter-libsql": "^6.19.3",
     "@prisma/client": "^6.2.1",
     "express": "^4.21.2",
     "zod": "^3.24.1"

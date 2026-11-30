@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { AGENT_TIMEOUT_MS } from './constants';
+import { AGENT_TIMEOUT_MS } from './constants.js';
 
 export const LLM_PROVIDERS = ['fake', 'gemini', 'openai', 'anthropic'] as const;
 

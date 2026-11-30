@@ -1,7 +1,7 @@
-import type { Env } from '../lib/env';
-import { FakeLlm } from './fake-llm';
-import { DEFAULT_GEMINI_MODEL, GeminiLlm } from './gemini-llm';
-import type { LlmClient } from './llm';
+import type { Env } from '../lib/env.js';
+import { FakeLlm } from './fake-llm.js';
+import { DEFAULT_GEMINI_MODEL, GeminiLlm } from './gemini-llm.js';
+import type { LlmClient } from './llm.js';
 
 const FAKE_MODEL = 'fake-triage-v1';
 

@@ -95,6 +95,13 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-12e Theme: light is the default, the toggle is a plain light ↔ dark switch, dark palette reworked to neutral greys with one muted accent
 - [x] T-12f **Done when:** `npm run build` succeeds, `npm test` passes (229 tests, theme tests updated for the light default), and the reporter and supervisor flows work in the browser against Gemini
 
+### T-13 Deploy to Vercel — [NFR-10]
+- [x] T-13a `createPrismaClient`: Turso / libSQL driver adapter when `TURSO_DATABASE_URL` is set, local SQLite file otherwise
+- [x] T-13b `bootstrap()` shared by `server.ts` and the Vercel function `api/index.ts`; `vercel.json` (build, output folder, `/api` rewrite)
+- [x] T-13c Backend relative imports end in `.js` so the compiled function runs as plain Node ESM
+- [x] T-13d `npm run turso:setup`: create the tables in Turso and seed it; README "Deploy to Vercel" guide
+- [x] T-13e **Done when:** `npm test` and `npm run build` pass, the local app still runs on the SQLite file, and the API compiled to plain JS answers `/api/health` and lists the seeded tickets from a libSQL database
+
 ## Phase 5 — close-out
 
 - [x] C-01a Close the NFR test gaps: validation cost (NFR-01), agent deadline (NFR-02),

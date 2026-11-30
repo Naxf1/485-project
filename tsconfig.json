@@ -15,6 +15,6 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["backend/src/**/*.ts", "backend/prisma/**/*.ts", "tests/**/*.ts"],
+  "include": ["api/**/*.ts", "backend/src/**/*.ts", "backend/prisma/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "frontend"]
 }

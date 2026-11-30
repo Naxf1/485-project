@@ -1,5 +1,5 @@
-import type { LlmClient } from '../agent/llm';
-import type { Repos } from '../repositories/types';
+import type { LlmClient } from '../agent/llm.js';
+import type { Repos } from '../repositories/types.js';
 
 export interface AppContext {
   repos: Repos;

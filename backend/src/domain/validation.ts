@@ -6,8 +6,8 @@ import {
   ROOM_PATTERN,
   TITLE_MAX,
   TITLE_MIN,
-} from '../lib/constants';
-import type { NewTicketInput } from './types';
+} from '../lib/constants.js';
+import type { NewTicketInput } from './types.js';
 
 export const newTicketSchema = z.object({
   title: z

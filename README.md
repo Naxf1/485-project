@@ -61,7 +61,7 @@ npm start                 # http://localhost:3000
 Startup prints the active provider, for example:
 
 ```
-Triage API listening on http://localhost:3000 (LLM: fake / deterministic fake)
+Triage API listening on http://localhost:3000 (LLM: fake / deterministic fake, DB: sqlite file)
 ```
 
 For hot reload instead of a build, use two terminals:
@@ -89,7 +89,7 @@ file, so `LLM_PROVIDER=gemini npm start` also works for a one-off run (PowerShel
 The startup line must now read:
 
 ```
-Triage API listening on http://localhost:3000 (LLM: gemini / gemini-3.5-flash-lite)
+Triage API listening on http://localhost:3000 (LLM: gemini / gemini-3.5-flash-lite, DB: sqlite file)
 ```
 
 That line is the proof the real model is in the loop — if it still says `fake`, the provider did
@@ -156,6 +156,60 @@ There is no password. Pick one of the seeded users, which stands in for a sessio
 4. Open the queue's **In work** tab, pick an approved ticket and move it through
    `InProgress` → `Resolved`; the progress bar on the ticket page fills in as it goes.
 5. Sign back in as `U-17` to see the new status.
+
+## Deploy to Vercel
+
+Vercel serves the built React app and runs the Express API as one serverless function
+(`api/index.ts`, routed by `vercel.json`). A serverless function has no disk that survives
+between requests, so the hosted app keeps its data in **Turso** — a hosted SQLite database with
+a free plan. The schema, Prisma and every route are unchanged; only the connection differs, and
+local runs keep using `backend/prisma/dev.db`.
+
+### 1. Create the Turso database (once)
+
+1. Sign up at <https://turso.tech> and create a database (any name, e.g. `fixlane`).
+2. Copy its **URL** (starts with `libsql://`) and create an **auth token** for it.
+3. From the project folder, create the tables and the synthetic seed data in it:
+
+   ```bash
+   # macOS / Linux
+   TURSO_DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npm run turso:setup
+   ```
+
+   ```powershell
+   # Windows PowerShell
+   $env:TURSO_DATABASE_URL="libsql://…"; $env:TURSO_AUTH_TOKEN="…"; npm run turso:setup
+   ```
+
+   It prints `Created the tables in Turso.` and the seed counts. Running it again keeps the
+   tables and resets the data to the seed.
+
+### 2. Create the Vercel project
+
+1. On <https://vercel.com>: **Add New → Project**, import this GitHub repository.
+2. Leave the build settings as detected — `vercel.json` sets the build command, the output
+   folder (`frontend/dist`) and the `/api` route.
+3. Under **Environment Variables** add:
+
+   | Name | Value |
+   |---|---|
+   | `LLM_PROVIDER` | `gemini` |
+   | `LLM_MODEL` | `gemini-3.5-flash-lite` |
+   | `LLM_API_KEY` | your key from aistudio.google.com |
+   | `SESSION_SECRET` | any long random string (required in production) |
+   | `TURSO_DATABASE_URL` | the `libsql://…` URL |
+   | `TURSO_AUTH_TOKEN` | the Turso token |
+
+4. **Deploy.** Every later push to `main` redeploys automatically.
+
+### 3. Check it
+
+- `https://<your-project>.vercel.app/api/health` returns `{"status":"ok"}`.
+- Open the site, sign in as `U-17`, submit a ticket — a real Gemini run takes a few seconds.
+
+If the page loads but sign-in fails, open the deployment's **Logs** in Vercel: a missing
+`SESSION_SECRET`, `TURSO_*` or `LLM_API_KEY` variable is the usual cause. After changing a
+variable, use **Redeploy** so the function picks it up.
 
 ## Tests
 
@@ -225,7 +279,9 @@ An illegal transition is rejected with `409`.
 | `LLM_API_KEY` | — | required when `LLM_PROVIDER=gemini`; never commit it |
 | `LLM_BASE_URL` | Gemini OpenAI-compatible endpoint | override for any OpenAI-compatible server |
 | `LLM_TIMEOUT_MS` | `15000` | hard deadline for one agent run |
-| `SESSION_SECRET` | dev fallback | required when `NODE_ENV=production` |
+| `SESSION_SECRET` | dev fallback | required when `NODE_ENV=production` (always on Vercel) |
+| `TURSO_DATABASE_URL` | — | when set, use this Turso / libSQL database instead of the SQLite file (needed on Vercel) |
+| `TURSO_AUTH_TOKEN` | — | access token for the Turso database |
 
 ## Project structure
 

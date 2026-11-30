@@ -203,6 +203,10 @@ Styling: plain CSS with tokens, AA contrast, visible focus, labelled inputs, key
 Light theme by default with a light ↔ dark toggle; tokens live in `styles.css`, the T-12 layout
 rules in `ui.css`.
 
+Deployment (T-13, the one deploy target): Vercel serves `frontend/dist` and runs the same Express
+app as a single function (`api/index.ts`). Data lives in Turso, a hosted SQLite (libSQL) database,
+reached through Prisma's libSQL driver adapter; locally the app keeps using the SQLite file.
+
 ---
 
 ## 6. Test strategy

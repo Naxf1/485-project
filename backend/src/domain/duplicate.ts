@@ -1,6 +1,6 @@
-import { DUPLICATE_WINDOW_HOURS } from '../lib/constants';
-import type { Category } from '../lib/constants';
-import type { Ticket } from './types';
+import { DUPLICATE_WINDOW_HOURS } from '../lib/constants.js';
+import type { Category } from '../lib/constants.js';
+import type { Ticket } from './types.js';
 
 export interface DuplicateQuery {
   building: string;

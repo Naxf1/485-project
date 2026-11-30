@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { CATEGORIES, MAX_REPLY_LENGTH, PRIORITIES } from '../../lib/constants';
-import type { Repos } from '../../repositories/types';
-import type { Ticket } from '../../domain/types';
+import { CATEGORIES, MAX_REPLY_LENGTH, PRIORITIES } from '../../lib/constants.js';
+import type { Repos } from '../../repositories/types.js';
+import type { Ticket } from '../../domain/types.js';
 
 const HOUR_MS = 3_600_000;
 

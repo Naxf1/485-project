@@ -1,7 +1,11 @@
-import { PrismaClient } from '@prisma/client';
-import { buildSeedData, SEED_COUNTS } from './seed-data';
+import { createPrismaClient } from '../src/lib/prisma-client.js';
+import { loadDotEnv } from '../src/lib/env.js';
+import { buildSeedData, SEED_COUNTS } from './seed-data.js';
 
-const prisma = new PrismaClient();
+loadDotEnv();
+
+// Local SQLite file by default; the Turso database when TURSO_DATABASE_URL is set.
+const prisma = createPrismaClient();
 
 async function main(): Promise<void> {
   const data = buildSeedData(new Date());

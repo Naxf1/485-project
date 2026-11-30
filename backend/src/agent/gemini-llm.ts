@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { AGENT_TIMEOUT_MS } from '../lib/constants';
-import type { LlmClient, LlmMessage, LlmStep } from './llm';
-import { TOOL_DEFINITIONS } from './tool-definitions';
+import { AGENT_TIMEOUT_MS } from '../lib/constants.js';
+import type { LlmClient, LlmMessage, LlmStep } from './llm.js';
+import { TOOL_DEFINITIONS } from './tool-definitions.js';
 
 export const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 

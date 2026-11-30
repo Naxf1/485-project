@@ -1,14 +1,14 @@
 import { join } from 'node:path';
-import { AGENT_TIMEOUT_MS } from './lib/constants';
+import { AGENT_TIMEOUT_MS } from './lib/constants.js';
 import express from 'express';
 import type { ErrorRequestHandler, Express } from 'express';
-import type { LlmClient } from './agent/llm';
-import type { Repos } from './repositories/types';
-import { authenticate, currentUser } from './http/middleware';
-import { authRoutes } from './http/routes/auth';
-import { ticketRoutes } from './http/routes/tickets';
-import { technicianRoutes } from './http/routes/technicians';
-import type { AppContext } from './http/context';
+import type { LlmClient } from './agent/llm.js';
+import type { Repos } from './repositories/types.js';
+import { authenticate, currentUser } from './http/middleware.js';
+import { authRoutes } from './http/routes/auth.js';
+import { ticketRoutes } from './http/routes/tickets.js';
+import { technicianRoutes } from './http/routes/technicians.js';
+import type { AppContext } from './http/context.js';
 
 export interface CreateAppDeps {
   repos: Repos;

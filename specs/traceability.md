@@ -57,7 +57,7 @@ block, not the whole file.
 | NFR-07 No secrets, synthetic data | T-02, C-01a | `tests/unit/seed-data.test.ts`, `tests/integration/nfr.test.ts` | fictional users/technicians/tickets, no `sk-`/`AKIA`/private-key/`ghp_` pattern, `.env` ignored, `.env.example` placeholders | covered |
 | NFR-08 Accessible UI | T-08, C-01a, T-12 | `tests/integration/nfr.test.ts` › accessible UI source; `tests/unit/theme.test.ts` (light default, light ↔ dark switch) | every control labelled, real buttons, `:focus-visible`, 44 px targets | covered (static check) |
 | NFR-09 API latency | T-07, C-01a | `tests/integration/nfr.test.ts` › API latency | p95 of 20 `GET /api/tickets` < 300 ms | covered |
-| NFR-10 Reproducible setup | T-01, T-02, C-02 | `tests/integration/api.test.ts` › health and login, `npm run db:seed`, README quick start | fresh clone: install → seed → test | covered |
+| NFR-10 Reproducible setup | T-01, T-02, C-02, T-13 | `tests/integration/api.test.ts` › health and login, `npm run db:seed`, README quick start | fresh clone: install → seed → test | covered |
 
 ## 4. Acceptance scenarios
 

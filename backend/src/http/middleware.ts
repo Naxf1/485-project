@@ -1,8 +1,8 @@
 import type { RequestHandler, Response } from 'express';
-import type { Role } from '../lib/constants';
-import type { User } from '../domain/types';
-import { verifyToken } from '../lib/token';
-import type { AppContext } from './context';
+import type { Role } from '../lib/constants.js';
+import type { User } from '../domain/types.js';
+import { verifyToken } from '../lib/token.js';
+import type { AppContext } from './context.js';
 
 export const currentUser = (res: Response): User | null =>
   (res.locals.user as User | undefined) ?? null;

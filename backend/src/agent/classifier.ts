@@ -1,5 +1,5 @@
-import { CATEGORIES } from '../lib/constants';
-import type { Category } from '../lib/constants';
+import { CATEGORIES } from '../lib/constants.js';
+import type { Category } from '../lib/constants.js';
 
 const KEYWORDS: Record<Exclude<Category, 'Other'>, readonly RegExp[]> = {
   Electrical: [

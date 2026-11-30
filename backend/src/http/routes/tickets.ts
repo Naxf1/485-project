@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { CATEGORIES, MAX_REPLY_LENGTH, PRIORITIES, STATUSES } from '../../lib/constants';
-import type { TicketStatus } from '../../lib/constants';
-import type { Ticket } from '../../domain/types';
-import { validateNewTicket } from '../../domain/validation';
-import { runTriage } from '../../agent/triage-agent';
-import { canTransition } from '../../services/lifecycle';
-import { currentUser, requireRole } from '../middleware';
-import type { AppContext } from '../context';
+import { CATEGORIES, MAX_REPLY_LENGTH, PRIORITIES, STATUSES } from '../../lib/constants.js';
+import type { TicketStatus } from '../../lib/constants.js';
+import type { Ticket } from '../../domain/types.js';
+import { validateNewTicket } from '../../domain/validation.js';
+import { runTriage } from '../../agent/triage-agent.js';
+import { canTransition } from '../../services/lifecycle.js';
+import { currentUser, requireRole } from '../middleware.js';
+import type { AppContext } from '../context.js';
 
 const editSchema = z
   .object({

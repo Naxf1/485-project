@@ -1,9 +1,9 @@
-import { MAX_REPLY_LENGTH } from '../lib/constants';
-import { stripInstructions } from '../domain/injection';
-import { suggestPriority } from '../domain/priority';
-import { classifyCategory } from './classifier';
-import type { LlmClient, LlmMessage, LlmStep } from './llm';
-import type { ToolName } from './tools/index';
+import { MAX_REPLY_LENGTH } from '../lib/constants.js';
+import { stripInstructions } from '../domain/injection.js';
+import { suggestPriority } from '../domain/priority.js';
+import { classifyCategory } from './classifier.js';
+import type { LlmClient, LlmMessage, LlmStep } from './llm.js';
+import type { ToolName } from './tools/index.js';
 
 export type FakeMode = 'normal' | 'always-tool' | 'throw' | 'bad-json';
 

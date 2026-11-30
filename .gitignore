@@ -23,3 +23,6 @@ prisma/dev.db
 Thumbs.db
 .vscode/
 .idea/
+
+# Vercel CLI local state
+.vercel/
