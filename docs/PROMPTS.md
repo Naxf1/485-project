@@ -160,31 +160,65 @@ Replace the small teal square/dot currently left of "Fixlane" with a real logo.
 ## Prompt 4
 
 ```text
-I want you to make some improvements to the UI. Do what you think is better, then run it
-so I can see. Don't push anything to GitHub until I tell you.
+Project: Fixlane (campus maintenance ticket triage app, TypeScript/Node, React + Vite frontend).
+Review the current UI and improve its usability and visual quality for both roles. Keep the
+existing teal brand, the 5 views and the 10 API endpoints, and don't change backend behavior.
+Run the app locally so I can review it, and do not commit or push until I approve.
+
+## 1. Supervisor queue
+- Group tickets into tabs with counts: "Needs decision" (New, Triaged), "In work"
+  (Assigned, InProgress) and "Closed" (Resolved, Duplicate). Approved tickets must stay
+  reachable so the supervisor can move them to InProgress and Resolved.
+- Add summary tiles above the list: waiting for a decision, high or urgent, flagged by the
+  agent (needsHuman), and in work.
+- Sort by priority (Urgent first), then by newest. Make the whole ticket card clickable.
+
+## 2. Ticket review page
+- Add a status stepper New → Triaged → Assigned → In progress → Resolved. When the ticket is
+  Resolved, every step including the last one must show as completed.
+- Show the agent's suggestion in its own card: category, priority, technician, possible
+  duplicate, reason and draft reply, with a "Needs human review" or "Confident" badge.
+- Put the decision in a side panel: "Approve suggestion" as the primary action, and
+  "Edit before approving" that opens the edit form ("Save and assign" / "Cancel").
+- Show technician names instead of IDs, and a clear next-step action for Assigned and
+  InProgress tickets.
+
+## 3. New ticket form
+- Add character counters for title and description, and a hint asking reporters to mention
+  safety risks.
+- While the agent is running (3–10 s with Gemini), show the progress as a pipeline lane:
+  small circles joined by arrows — Ticket received → Reading description → Checking room
+  history → Finding a technician → Suggestion ready. Completed steps show a check mark, the
+  current step pulses, and the arrow leading into it animates.
+- Keep the pipeline visible on the result screen after the agent finishes, with every step
+  completed; if the agent flagged the ticket (needsHuman), mark the last step as a warning.
+- Then show a confirmation and the suggestion card, with "View ticket", "Report another
+  problem" and "My tickets" actions.
+
+## 4. My tickets and sign-in
+- My tickets: status, category and priority badges, relative times ("3 h ago") with the full
+  date on hover, clickable rows, and an empty state that links to the form.
+- Sign-in: a short explanation of the reporter → agent → supervisor flow and a one-line
+  description of each demo account.
+
+## 5. Theme
+- Make the light theme the default when no preference is saved.
+- Replace the three-way toggle with a simple light ↔ dark switch.
+- Redesign the dark palette so it does not look generic or AI-generated: neutral warm greys
+  instead of tinted backgrounds, one muted accent, no glow, gradients or heavy shadows, and
+  colour reserved for status and priority.
+
+## Done when
+- Both roles' flows work in the browser against Gemini, in light and dark themes and at
+  phone width.
+- Every control remains keyboard reachable and labelled, and text meets WCAG AA contrast.
+- `npm run build` succeeds and `npm test` passes; update the theme unit tests for the new
+  light default.
+- Record the work as task T-12 in `specs/tasks.md` and update `specs/traceability.md`,
+  `specs/plan.md` (section 5) and the README demo steps.
+- After my approval, commit with the task and requirement IDs in the message and push to main.
 ```
 
-Follow-ups in the same session:
-
-```text
-Make the light theme the default. The dark theme looks too AI-generated — fix it.
-```
-
-```text
-The ticket is resolved but the last circle in the progress bar is not checked.
-```
-
-```text
-When I submit a ticket, show the step progress as a moving pipeline lane (small circles with
-arrows between them), and don't let it disappear after it finishes.
-```
-
-```text
-Commit and push it to GitHub.
-```
-
-Result (task T-12 in `specs/tasks.md`): queue tabs and summary tiles, review stepper and
-decision panel, agent progress indicator on the new-ticket form, and a reworked dark palette.
-This replaces part of Prompt 3, section 3: the theme now defaults to **Light** and the toggle
-is a plain light ↔ dark switch (the *System* option is no longer offered by the button), and
-its label reads "Switch to dark theme" / "Switch to light theme".
+Result: task T-12 in `specs/tasks.md`. This updates Prompt 3, section 3: the theme now
+defaults to **Light**, and the toggle is a plain light ↔ dark switch labelled "Switch to dark
+theme" / "Switch to light theme" (the *System* option was removed).
