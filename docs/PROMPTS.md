@@ -175,6 +175,11 @@ The ticket is resolved but the last circle in the progress bar is not checked.
 ```
 
 ```text
+When I submit a ticket, show the step progress as a moving pipeline lane (small circles with
+arrows between them), and don't let it disappear after it finishes.
+```
+
+```text
 Commit and push it to GitHub.
 ```
 

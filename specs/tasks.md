@@ -93,6 +93,7 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-12c New ticket: character counters, safety hint, step-by-step progress while the agent runs, confirmation screen with the suggestion
 - [x] T-12d My tickets and login: status/priority badges, relative times, clickable rows, empty state; login explains the three-step flow and each demo account
 - [x] T-12e Theme: light is the default, the toggle is a plain light ↔ dark switch, dark palette reworked to neutral greys with one muted accent
+- [x] T-12g New ticket: the agent's progress is a lane of circles joined by arrows (flowing arrow into the running step) and it stays on the result screen with every step checked, or the last step flagged when `needsHuman`
 - [x] T-12f **Done when:** `npm run build` succeeds, `npm test` passes (229 tests, theme tests updated for the light default), and the reporter and supervisor flows work in the browser against Gemini
 
 ### T-13 Deploy to Vercel — [NFR-10]

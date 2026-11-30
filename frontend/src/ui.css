@@ -237,31 +237,168 @@ fieldset:disabled textarea { opacity: 0.6; }
 }
 .button-block { width: 100%; margin-top: 10px; }
 
-/* ---------- triage progress ---------- */
+/* ---------- triage pipeline ---------- */
 
-.triage-progress {
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
+.pipeline {
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 16px 18px 18px;
 }
-.triage-head { display: flex; align-items: center; gap: 10px; color: var(--accent-strong); }
-.triage-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
-.triage-steps li { color: var(--muted); font-size: 0.92rem; padding-left: 24px; position: relative; }
-.triage-steps li::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 0.55em;
-  width: 8px;
-  height: 8px;
+form .pipeline { margin-top: 4px; }
+
+.pipeline-summary {
+  margin: 0 0 16px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--accent-strong);
+}
+.pipeline.is-finished .pipeline-summary { color: var(--ink); }
+
+.pipeline-lane {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+}
+
+.node {
+  flex: none;
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.node-dot {
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 1.5px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  color: var(--muted);
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
 }
-.triage-steps li.is-done { color: var(--ink); }
-.triage-steps li.is-done::before { background: var(--accent); border-color: var(--accent); }
-.triage-steps li.is-current { color: var(--ink); font-weight: 600; }
-.triage-steps li.is-current::before { border-color: var(--accent); animation: pulse 1s ease-in-out infinite; }
+
+.node-label {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.node.is-done .node-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.node.is-done .node-label { color: var(--ink); }
+
+.node.is-current .node-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+  animation: node-pulse 1.2s ease-in-out infinite;
+}
+.node.is-current .node-label { color: var(--ink); font-weight: 600; }
+
+.node.is-flagged .node-dot {
+  background: var(--warn-soft);
+  border-color: var(--warn-ink);
+  color: var(--warn-ink);
+}
+.node.is-flagged .node-label { color: var(--warn-ink); font-weight: 600; }
+
+/* the arrow between two circles */
+.pipe {
+  flex: 1;
+  min-width: 18px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  margin: 0 -27px; /* reach into the node boxes so the arrow meets the circles */
+  position: relative;
+  z-index: 0;
+}
+
+.pipe-line {
+  flex: 1;
+  height: 2px;
+  margin-left: 4px;
+  background: var(--line);
+}
+
+.pipe-head {
+  width: 0;
+  height: 0;
+  margin-right: 4px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--line);
+}
+
+.pipe.is-filled .pipe-line { background: var(--accent); }
+.pipe.is-filled .pipe-head { border-left-color: var(--accent); }
+
+/* moving dashes on the arrow leading into the step that is running */
+.pipe.is-flowing .pipe-line {
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 8px,
+    transparent 8px 14px
+  );
+  background-size: 28px 100%;
+  animation: pipe-flow 0.6s linear infinite;
+}
+
+@keyframes pipe-flow {
+  from { background-position: 0 0; }
+  to { background-position: 28px 0; }
+}
+
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+  50% { box-shadow: 0 0 0 6px var(--accent-soft); }
+}
+
+/* narrow screens: run the lane top to bottom with downward arrows */
+@media (max-width: 640px) {
+  .pipeline-lane { flex-direction: column; align-items: stretch; }
+  .node { width: auto; flex-direction: row; gap: 12px; text-align: left; }
+  .pipe {
+    flex-direction: column;
+    height: 22px;
+    width: 30px;
+    margin: 0;
+  }
+  .pipe-line { width: 2px; height: auto; margin: 0; }
+  .pipe-head {
+    margin: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--line);
+    border-bottom: 0;
+  }
+  .pipe.is-filled .pipe-head { border-top-color: var(--accent); border-left-color: transparent; }
+  .pipe.is-flowing .pipe-line {
+    width: 3px;
+    background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 11px);
+    background-size: 100% 22px;
+    animation-name: pipe-flow-down;
+  }
+}
+
+@keyframes pipe-flow-down {
+  from { background-position: 0 0; }
+  to { background-position: 0 22px; }
+}
 
 /* ---------- success ---------- */
 
@@ -590,7 +727,8 @@ fieldset:disabled textarea { opacity: 0.6; }
 @media (prefers-reduced-motion: reduce) {
   .spinner,
   .loading-line::before { animation-duration: 2.4s; }
-  .triage-steps li.is-current::before { animation: none; }
+  .node.is-current .node-dot,
+  .pipe.is-flowing .pipe-line { animation: none; }
   .queue-item,
   .account { transition: none; }
   .queue-item:hover,

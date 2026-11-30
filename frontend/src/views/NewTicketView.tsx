@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   BUILDINGS,
   api,
@@ -6,51 +6,13 @@ import {
   type NewTicketInput,
   type Suggestion,
 } from '../api';
-import { Spinner } from '../components/Badges';
 import { SuggestionCard } from '../components/SuggestionCard';
+import { TriagePipeline } from '../components/TriagePipeline';
 
 const EMPTY: NewTicketInput = { title: '', description: '', building: '', room: '' };
 
 const TITLE_MAX = 80;
 const DESCRIPTION_MAX = 1000;
-
-const TRIAGE_STEPS = [
-  'Reading your description',
-  'Checking recent tickets in this room',
-  'Looking for an available technician',
-  'Writing the suggestion',
-];
-
-function TriageProgress(): JSX.Element {
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(
-      () => setStep((current) => Math.min(current + 1, TRIAGE_STEPS.length - 1)),
-      1400,
-    );
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return (
-    <section className="triage-progress" role="status" aria-live="polite">
-      <div className="triage-head">
-        <Spinner />
-        <strong>The triage agent is working…</strong>
-      </div>
-      <ol className="triage-steps">
-        {TRIAGE_STEPS.map((label, index) => (
-          <li
-            key={label}
-            className={index < step ? 'is-done' : index === step ? 'is-current' : undefined}
-          >
-            {label}
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
 
 export function NewTicketView({
   onCreated,
@@ -110,6 +72,8 @@ export function NewTicketView({
             </p>
           </div>
         </section>
+
+        <TriagePipeline finished flagged={suggestion.needsHuman} />
 
         <SuggestionCard suggestion={suggestion} />
 
@@ -256,7 +220,7 @@ export function NewTicketView({
         )}
 
         {busy ? (
-          <TriageProgress />
+          <TriagePipeline finished={false} />
         ) : (
           <button type="submit" className="button">
             Submit ticket
