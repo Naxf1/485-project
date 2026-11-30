@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f5f2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Fixlane — Campus Maintenance Triage</title>
     <script>
       (function () {
         try {
           var stored = window.localStorage.getItem('fixlane.theme');
-          var preference = stored === 'light' || stored === 'dark' ? stored : 'system';
+          var preference = stored === 'dark' || stored === 'system' ? stored : 'light';
           var prefersDark =
             preference === 'dark' ||
             (preference === 'system' &&

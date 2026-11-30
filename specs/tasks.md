@@ -87,6 +87,14 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-11b `createLlm` factory (fake by default, gemini when keyed) and a `.env` loader so `npm start` reads `.env`
 - [x] T-11c **Done when:** tests cover request shape, the tool round trip, error mapping and provider selection, and the app runs with `LLM_PROVIDER=gemini`
 
+### T-12 UI refresh — [FR-16, FR-15, FR-12, NFR-08]
+- [x] T-12a Queue: tabs *Needs decision / In work / Closed* with counts, so approved tickets stay reachable for the InProgress → Resolved steps; summary tiles (waiting, high/urgent, flagged by agent, in work); sorted by priority then age; whole card clickable
+- [x] T-12b Review: status stepper (New → Resolved, all steps checked once resolved), agent suggestion card, decision panel (approve, or edit then save and assign), technician names instead of IDs, "next step" action for Assigned / InProgress
+- [x] T-12c New ticket: character counters, safety hint, step-by-step progress while the agent runs, confirmation screen with the suggestion
+- [x] T-12d My tickets and login: status/priority badges, relative times, clickable rows, empty state; login explains the three-step flow and each demo account
+- [x] T-12e Theme: light is the default, the toggle is a plain light ↔ dark switch, dark palette reworked to neutral greys with one muted accent
+- [x] T-12f **Done when:** `npm run build` succeeds, `npm test` passes (229 tests, theme tests updated for the light default), and the reporter and supervisor flows work in the browser against Gemini
+
 ## Phase 5 — close-out
 
 - [x] C-01a Close the NFR test gaps: validation cost (NFR-01), agent deadline (NFR-02),

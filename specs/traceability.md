@@ -14,11 +14,11 @@ block, not the whole file.
 | US-02 field errors | FR-02 | `NewTicketView.tsx` | `tests/unit/validation.test.ts`, `api.test.ts` › rejects invalid input… |
 | US-03 see own status | FR-16 | `MyTicketsView.tsx` | `api.test.ts` › shows a reporter only their own tickets |
 | US-04 classified without waiting | FR-03, FR-04 | `NewTicketView.tsx` | `tests/unit/agent.test.ts` › classifies an HVAC ticket… |
-| US-05 queue with suggestion | FR-16, FR-12 | `QueueView.tsx` | `api.test.ts` › shows a supervisor every ticket… |
+| US-05 queue with suggestion | FR-16, FR-12 | `QueueView.tsx` (tabs: needs decision / in work / closed) | `api.test.ts` › shows a supervisor every ticket… |
 | US-06 approve unchanged | FR-12 | `ReviewView.tsx` | `api.test.ts` › approves a suggestion and assigns the ticket |
 | US-07 edit before saving | FR-13 | `ReviewView.tsx` | `api.test.ts` › records a human override… |
 | US-08 see human corrections | FR-13 | `ReviewView.tsx` | `api.test.ts` › records a human override… (asserts `humanOverride` + audit) |
-| US-09 move through lifecycle | FR-15 | `ReviewView.tsx` | `api.test.ts` › status lifecycle (4 tests) |
+| US-09 move through lifecycle | FR-15 | `ReviewView.tsx` (stepper + next-step action), reached via the queue's *In work* tab | `api.test.ts` › status lifecycle (4 tests) |
 
 ## 2. Functional requirements
 
@@ -38,8 +38,8 @@ block, not the whole file.
 | FR-12 Supervisor approves | T-07 | `tests/integration/api.test.ts`, `tests/unit/repositories.test.ts`, `tests/unit/seed-data.test.ts` | approves and assigns, second approval 409, suggestion replaced, every `New` ticket has a suggestion | covered |
 | FR-13 Supervisor edits | T-07 | `tests/integration/api.test.ts` | human override recorded, invalid edit 400 | covered |
 | FR-14 Role-based access | T-07 | `tests/integration/api.test.ts`, `tests/unit/seed-data.test.ts`, `tests/unit/repositories.test.ts` | login 200/401/400, `me`, missing token 401, reporter 403 on submit/approve/status/technicians, reporter isolation, two reporters + one supervisor | covered |
-| FR-15 Ticket lifecycle | T-07 | `tests/integration/api.test.ts` | Assigned → InProgress, illegal transition 409, unknown status 400, reporter 403 | covered |
-| FR-16 Reporter sees status | T-07, T-08 | `tests/integration/api.test.ts`, `tests/unit/repositories.test.ts` | own tickets only, one ticket with suggestion, other reporter 403, list filter by reporter | covered |
+| FR-15 Ticket lifecycle | T-07, T-12 | `tests/integration/api.test.ts` | Assigned → InProgress, illegal transition 409, unknown status 400, reporter 403 | covered |
+| FR-16 Reporter sees status | T-07, T-08, T-12 | `tests/integration/api.test.ts`, `tests/unit/repositories.test.ts` | own tickets only, one ticket with suggestion, other reporter 403, list filter by reporter | covered |
 | FR-17 Agent run audit | T-06 | `tests/unit/agent.test.ts` | four tool calls and an `ok` run with duration | covered |
 | FR-18 Injection resistance | T-05, T-09 | `tests/unit/injection.test.ts`, `tests/unit/agent.test.ts`, `tests/ai/injection.test.ts` | 56 stripping tests, instruction text treated as data, 3 AI-level fixture tests | covered |
 | FR-19 Pluggable real model | T-11 | `tests/unit/gemini-llm.test.ts`, `tests/unit/create-llm.test.ts`, `tests/unit/env.test.ts` | 16 adapter tests (request shape, tool round trip, fence stripping, 401/429/timeout, bad response), provider selection, `.env` loading, unknown provider rejected | covered |
@@ -55,7 +55,7 @@ block, not the whole file.
 | NFR-05 Injection resistant | T-09 | `tests/ai/injection.test.ts` | 100 % of injection fixtures keep the content-derived category and priority | covered |
 | NFR-06 Tests fast and meaningful | T-01, T-10 | `npm test` output; Stryker report `reports/mutation/index.html` | suite 1.4 s (< 60 s); mutation score **77.10 %** (≥ 60 %) | covered (measured) |
 | NFR-07 No secrets, synthetic data | T-02, C-01a | `tests/unit/seed-data.test.ts`, `tests/integration/nfr.test.ts` | fictional users/technicians/tickets, no `sk-`/`AKIA`/private-key/`ghp_` pattern, `.env` ignored, `.env.example` placeholders | covered |
-| NFR-08 Accessible UI | T-08, C-01a | `tests/integration/nfr.test.ts` › accessible UI source | every control labelled, real buttons, `:focus-visible`, 44 px targets | covered (static check) |
+| NFR-08 Accessible UI | T-08, C-01a, T-12 | `tests/integration/nfr.test.ts` › accessible UI source; `tests/unit/theme.test.ts` (light default, light ↔ dark switch) | every control labelled, real buttons, `:focus-visible`, 44 px targets | covered (static check) |
 | NFR-09 API latency | T-07, C-01a | `tests/integration/nfr.test.ts` › API latency | p95 of 20 `GET /api/tickets` < 300 ms | covered |
 | NFR-10 Reproducible setup | T-01, T-02, C-02 | `tests/integration/api.test.ts` › health and login, `npm run db:seed`, README quick start | fresh clone: install → seed → test | covered |
 
@@ -77,3 +77,6 @@ block, not the whole file.
   `npm test` and `npm run mutation`, and the numbers above are the recorded run.
 - NFR-08 is a static source check (labels, buttons, focus styles, target size), not a browser
   audit; a manual keyboard pass over the five views backs it up.
+- T-12 (UI refresh) changes presentation only: no endpoint, table or view was added, so the
+  scope caps are unchanged. It was checked by hand in the browser in light and dark themes and
+  at phone width.

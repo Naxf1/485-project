@@ -24,8 +24,9 @@ export interface CycleThemeResult {
   resolved: ResolvedTheme;
 }
 
+/** Light is the default; "system" is only kept if it was stored explicitly. */
 export function parsePreference(value: string | null | undefined): ThemePreference {
-  return value === 'light' || value === 'dark' ? value : 'system';
+  return value === 'dark' || value === 'system' ? value : 'light';
 }
 
 export function resolveTheme(
@@ -36,20 +37,20 @@ export function resolveTheme(
   return preference;
 }
 
+/** The toggle is a plain switch: whatever is showing now, flip to the other one. */
 export function nextPreference(
-  current: ThemePreference,
+  _current: ThemePreference,
   resolved: ResolvedTheme,
 ): ThemePreference {
-  if (current === 'system') return resolved === 'dark' ? 'light' : 'dark';
-  return current === 'light' ? 'system' : 'light';
+  return resolved === 'dark' ? 'light' : 'dark';
 }
 
 export function readPreference(storage: ThemeStorage | null): ThemePreference {
-  if (!storage) return 'system';
+  if (!storage) return 'light';
   try {
     return parsePreference(storage.getItem(THEME_STORAGE_KEY));
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 

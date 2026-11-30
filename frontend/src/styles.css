@@ -48,46 +48,49 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #121615;
-  --surface: #1b2120;
-  --line: #2a3230;
-  --line-strong: #46504c;
+  /* Neutral warm graphite: no tinted backgrounds, no glow. */
+  --bg: #191918;
+  --surface: #222220;
+  --line: #34332f;
+  --line-strong: #57554f;
 
-  --ink: #e6ecea;
-  --muted: #9aa6a3;
+  --ink: #e8e6e1;
+  --muted: #a09d95;
 
-  --accent: #14b8a6;
-  --accent-ink: #06201d;
-  --accent-soft: #12312e;
-  --accent-strong: #2dd4bf;
-  --accent-line: #23514b;
-  --focus-ring: #5eead4;
-  --line-strong: #6b7570;
-  --warn-soft: #33240f;
-  --warn-line: #4d3a1a;
-  --warn-ink: #fbbf24;
+  /* One quiet accent, a desaturated version of the light-theme teal. */
+  --accent: #6fa89f;
+  --accent-ink: #141413;
+  --accent-soft: #2a2e2c;
+  --accent-strong: #8dbdb5;
+  --accent-line: #45504d;
+  --focus-ring: #8dbdb5;
 
-  --ok-soft: #14301f;
-  --ok-line: #23543a;
-  --ok-ink: #86efac;
+  /* Status colours: neutral fills, colour carried by the text only. */
+  --warn-soft: #2c2822;
+  --warn-line: #4a4134;
+  --warn-ink: #d9b26f;
 
-  --info-soft: #1d2340;
-  --info-line: #2f3a63;
-  --info-ink: #b9c2f0;
+  --ok-soft: #232a24;
+  --ok-line: #3b4a3d;
+  --ok-ink: #9cc29f;
 
-  --neutral-soft: #262b29;
-  --neutral-ink: #c3cdc9;
+  --info-soft: #25272c;
+  --info-line: #3e424b;
+  --info-ink: #aab3c5;
 
-  --danger: #fca5a5;
-  --danger-soft: #3a1a17;
-  --danger-line: #5c2a24;
-  --danger-ink: #fca5a5;
+  --neutral-soft: #2a2927;
+  --neutral-ink: #c4c1ba;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --danger: #e08a7e;
+  --danger-soft: #2f2321;
+  --danger-line: #503632;
+  --danger-ink: #e8a196;
 
-  --logo-badge: #0d9488;
-  --logo-mark: #ffffff;
-  --logo-ring: rgba(255, 255, 255, 0.18);
+  --shadow: none;
+
+  --logo-badge: #4f8a82;
+  --logo-mark: #f3f1ec;
+  --logo-ring: transparent;
 }
 
 * {

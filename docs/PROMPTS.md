@@ -156,3 +156,30 @@ Replace the small teal square/dot currently left of "Fixlane" with a real logo.
 - The choice survives a page refresh, and there is no white flash on load.
 - Add a test that checks the toggle sets `data-theme` and saves the choice.
 ```
+
+## Prompt 4
+
+```text
+I want you to make some improvements to the UI. Do what you think is better, then run it
+so I can see. Don't push anything to GitHub until I tell you.
+```
+
+Follow-ups in the same session:
+
+```text
+Make the light theme the default. The dark theme looks too AI-generated — fix it.
+```
+
+```text
+The ticket is resolved but the last circle in the progress bar is not checked.
+```
+
+```text
+Commit and push it to GitHub.
+```
+
+Result (task T-12 in `specs/tasks.md`): queue tabs and summary tiles, review stepper and
+decision panel, agent progress indicator on the new-ticket form, and a reworked dark palette.
+This replaces part of Prompt 3, section 3: the theme now defaults to **Light** and the toggle
+is a plain light ↔ dark switch (the *System* option is no longer offered by the button), and
+its label reads "Switch to dark theme" / "Switch to light theme".

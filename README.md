@@ -153,7 +153,8 @@ There is no password. Pick one of the seeded users, which stands in for a sessio
 2. Sign out, sign in as `SUP-01`. The ticket is in the queue with the suggestion and reason.
 3. Approve one ticket unchanged; on another, change the technician or priority and save — that
    ticket is marked as a human override and an audit entry is written.
-4. Move an approved ticket through `InProgress` → `Resolved`.
+4. Open the queue's **In work** tab, pick an approved ticket and move it through
+   `InProgress` → `Resolved`; the progress bar on the ticket page fills in as it goes.
 5. Sign back in as `U-17` to see the new status.
 
 ## Tests

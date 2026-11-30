@@ -10,6 +10,9 @@ import {
   type Technician,
   type Ticket,
 } from '../api';
+import { CategoryBadge, PriorityBadge, Spinner, StatusBadge } from '../components/Badges';
+import { SuggestionCard } from '../components/SuggestionCard';
+import { STATUS_STEPS, fullDate, statusLabel, timeAgo } from '../format';
 
 interface Draft {
   category: Category;
@@ -25,6 +28,37 @@ const toDraft = (ticket: Ticket, suggestion: Suggestion | null): Draft => ({
   draftReply: suggestion?.draftReply ?? '',
 });
 
+function StatusSteps({ status }: { status: string }): JSX.Element {
+  if (status === 'Duplicate') {
+    return (
+      <p className="alert alert-info" role="status">
+        Closed as a duplicate of an earlier ticket.
+      </p>
+    );
+  }
+  // Resolved is the end of the line, so every step (including the last) counts as done.
+  const current =
+    status === 'Resolved'
+      ? STATUS_STEPS.length
+      : STATUS_STEPS.indexOf(status as (typeof STATUS_STEPS)[number]);
+  return (
+    <ol className="steps" aria-label="Ticket progress">
+      {STATUS_STEPS.map((step, index) => (
+        <li
+          key={step}
+          className={index < current ? 'is-done' : index === current ? 'is-current' : undefined}
+          aria-current={index === current ? 'step' : undefined}
+        >
+          <span className="step-dot" aria-hidden="true">
+            {index < current ? '✓' : index + 1}
+          </span>
+          <span className="step-label">{statusLabel(step)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ReviewView({
   ticketId,
   role,
@@ -38,6 +72,7 @@ export function ReviewView({
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,6 +104,7 @@ export function ReviewView({
     try {
       await action();
       await load();
+      setEditing(false);
       setNotice(message);
     } catch (caught) {
       if (caught instanceof ApiError) setError(caught.message);
@@ -78,69 +114,95 @@ export function ReviewView({
     }
   };
 
+  const technicianName = (id: string): string => {
+    const found = technicians.find((technician) => technician.id === id);
+    return found ? `${found.name} (${found.id})` : id;
+  };
+
+  const back = (
+    <button type="button" className="back-link" onClick={onBack}>
+      ← Back to {role === 'supervisor' ? 'queue' : 'my tickets'}
+    </button>
+  );
+
   if (error && !ticket) {
     return (
-      <p className="alert" role="alert">
-        {error}
-      </p>
+      <div className="stack">
+        {back}
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      </div>
     );
   }
 
   if (!ticket || !draft) {
-    return <p className="muted">Loading ticket…</p>;
+    return <p className="muted loading-line">Loading ticket…</p>;
   }
 
   const canDecide =
     role === 'supervisor' && (ticket.status === 'New' || ticket.status === 'Triaged');
+  const isSupervisor = role === 'supervisor';
+  const decided = ticket.status !== 'New' && ticket.status !== 'Triaged';
 
   return (
-    <section className="card">
-      <div className="row-between">
-        <h1>
-          {ticket.id} · {ticket.title}
-        </h1>
-        <button type="button" className="button button-quiet" onClick={onBack}>
-          Back
-        </button>
-      </div>
+    <div className="stack">
+      {back}
 
-      <p className="muted">
-        {ticket.building} · {ticket.room} · reported {new Date(ticket.createdAt).toLocaleString()}
-      </p>
-      <p>{ticket.description}</p>
+      <section className="card">
+        <div className="ticket-head">
+          <div>
+            <p className="eyebrow">
+              {ticket.id} · {ticket.building} · Room {ticket.room}
+            </p>
+            <h1>{ticket.title}</h1>
+            <p className="muted small" title={fullDate(ticket.createdAt)}>
+              Reported {timeAgo(ticket.createdAt)} · {fullDate(ticket.createdAt)}
+            </p>
+          </div>
+          <StatusBadge status={ticket.status} />
+        </div>
 
-      <dl className="facts">
-        <div>
-          <dt>Status</dt>
-          <dd>
-            <span className={`badge badge-${ticket.status.toLowerCase()}`}>{ticket.status}</span>
-          </dd>
-        </div>
-        <div>
-          <dt>Category</dt>
-          <dd>{ticket.category ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Priority</dt>
-          <dd>{ticket.priority ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Assigned to</dt>
-          <dd>{ticket.assignedTo ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Duplicate of</dt>
-          <dd>{ticket.duplicateOf ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Approved by</dt>
-          <dd>{ticket.approvedBy ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Human override</dt>
-          <dd>{ticket.humanOverride ? 'Yes' : 'No'}</dd>
-        </div>
-      </dl>
+        <StatusSteps status={ticket.status} />
+
+        <p className="description">{ticket.description}</p>
+
+        {decided && (
+          <dl className="facts">
+            <div>
+              <dt>Category</dt>
+              <dd>
+                <CategoryBadge category={ticket.category} />
+              </dd>
+            </div>
+            <div>
+              <dt>Priority</dt>
+              <dd>
+                <PriorityBadge priority={ticket.priority} />
+              </dd>
+            </div>
+            <div>
+              <dt>Assigned to</dt>
+              <dd>{ticket.assignedTo ? technicianName(ticket.assignedTo) : '—'}</dd>
+            </div>
+            {ticket.duplicateOf && (
+              <div>
+                <dt>Duplicate of</dt>
+                <dd>{ticket.duplicateOf}</dd>
+              </div>
+            )}
+            {ticket.approvedBy && (
+              <div>
+                <dt>Approved by</dt>
+                <dd>
+                  {ticket.approvedBy}
+                  {ticket.humanOverride && <span className="badge badge-info override">edited</span>}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </section>
 
       {notice && (
         <p className="alert alert-ok" role="status">
@@ -153,146 +215,183 @@ export function ReviewView({
         </p>
       )}
 
-      {suggestion && (
-        <section className="suggestion">
-          <h2>Agent suggestion</h2>
-          <p>{suggestion.reason}</p>
-          <p className="muted">Draft reply: {suggestion.draftReply}</p>
-          {suggestion.needsHuman && (
+      <div className={canDecide ? 'review-grid' : undefined}>
+        {suggestion ? (
+          <SuggestionCard
+            suggestion={suggestion}
+            technicianName={isSupervisor ? technicianName : undefined}
+          />
+        ) : (
+          isSupervisor && (
             <p className="alert" role="status">
-              The agent flagged this ticket for a human decision.
+              The agent produced no suggestion for this ticket. Edit the fields to decide manually.
             </p>
-          )}
-        </section>
-      )}
+          )
+        )}
 
-      {canDecide && (
-        <>
-          <div className="actions">
+        {canDecide && (
+          <aside className="card decision">
+            <h2>Your decision</h2>
+            {!editing ? (
+              <>
+                <p className="muted small">
+                  Approving accepts the suggested category, priority and technician as they are.
+                </p>
+                <button
+                  type="button"
+                  className="button button-block"
+                  disabled={busy || !suggestion}
+                  onClick={() =>
+                    void run(() => api.approve(ticket.id), 'Suggestion approved and assigned.')
+                  }
+                >
+                  {busy ? <Spinner /> : '✓'} Approve suggestion
+                </button>
+                <button
+                  type="button"
+                  className="button button-quiet button-block"
+                  disabled={busy}
+                  onClick={() => setEditing(true)}
+                >
+                  Edit before approving
+                </button>
+              </>
+            ) : (
+              <form
+                className="edit-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void run(
+                    () =>
+                      api.edit(ticket.id, {
+                        category: draft.category,
+                        priority: draft.priority,
+                        assignedTo: draft.assignedTo === '' ? null : draft.assignedTo,
+                        draftReply: draft.draftReply === '' ? undefined : draft.draftReply,
+                      }),
+                    'Your changes were saved as a human override.',
+                  );
+                }}
+              >
+                <div className="field">
+                  <label htmlFor="edit-category">Category</label>
+                  <select
+                    id="edit-category"
+                    value={draft.category}
+                    onChange={(event) =>
+                      setDraft({ ...draft, category: event.target.value as Category })
+                    }
+                  >
+                    {CATEGORIES.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="edit-priority">Priority</label>
+                  <select
+                    id="edit-priority"
+                    value={draft.priority}
+                    onChange={(event) =>
+                      setDraft({ ...draft, priority: event.target.value as Priority })
+                    }
+                  >
+                    {PRIORITIES.map((priority) => (
+                      <option key={priority} value={priority}>
+                        {priority}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="edit-technician">Technician</label>
+                  <select
+                    id="edit-technician"
+                    value={draft.assignedTo}
+                    onChange={(event) => setDraft({ ...draft, assignedTo: event.target.value })}
+                  >
+                    <option value="">No technician</option>
+                    {technicians
+                      .filter((technician) => technician.available)
+                      .map((technician) => (
+                        <option key={technician.id} value={technician.id}>
+                          {technician.name} — {technician.skills.join(', ')}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="field">
+                  <div className="label-row">
+                    <label htmlFor="edit-reply">Reply to reporter</label>
+                    <span className="counter">{draft.draftReply.length}/300</span>
+                  </div>
+                  <textarea
+                    id="edit-reply"
+                    rows={4}
+                    maxLength={300}
+                    value={draft.draftReply}
+                    onChange={(event) => setDraft({ ...draft, draftReply: event.target.value })}
+                  />
+                </div>
+
+                <button type="submit" className="button button-block" disabled={busy}>
+                  {busy && <Spinner />} Save and assign
+                </button>
+                <button
+                  type="button"
+                  className="button button-quiet button-block"
+                  disabled={busy}
+                  onClick={() => {
+                    setDraft(toDraft(ticket, suggestion));
+                    setEditing(false);
+                  }}
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
+          </aside>
+        )}
+      </div>
+
+      {isSupervisor && (ticket.status === 'Assigned' || ticket.status === 'InProgress') && (
+        <section className="card next-step">
+          <div>
+            <h2>Next step</h2>
+            <p className="muted small">
+              {ticket.status === 'Assigned'
+                ? 'Mark the ticket in progress once the technician starts work.'
+                : 'Mark the ticket resolved when the work is finished.'}
+            </p>
+          </div>
+          {ticket.status === 'Assigned' ? (
             <button
               type="button"
               className="button"
-              disabled={busy || !suggestion}
-              onClick={() => void run(() => api.approve(ticket.id), 'Suggestion approved and assigned.')}
+              disabled={busy}
+              onClick={() =>
+                void run(() => api.setStatus(ticket.id, 'InProgress'), 'Ticket is in progress.')
+              }
             >
-              Approve suggestion
+              Mark in progress
             </button>
-            <span className="muted">or edit the fields below and save</span>
-          </div>
-
-          <form
-            className="edit-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void run(
-                () =>
-                  api.edit(ticket.id, {
-                    category: draft.category,
-                    priority: draft.priority,
-                    assignedTo: draft.assignedTo === '' ? null : draft.assignedTo,
-                    draftReply: draft.draftReply === '' ? undefined : draft.draftReply,
-                  }),
-                'Your changes were saved as a human override.',
-              );
-            }}
-          >
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="edit-category">Category</label>
-                <select
-                  id="edit-category"
-                  value={draft.category}
-                  onChange={(event) =>
-                    setDraft({ ...draft, category: event.target.value as Category })
-                  }
-                >
-                  {CATEGORIES.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="field">
-                <label htmlFor="edit-priority">Priority</label>
-                <select
-                  id="edit-priority"
-                  value={draft.priority}
-                  onChange={(event) =>
-                    setDraft({ ...draft, priority: event.target.value as Priority })
-                  }
-                >
-                  {PRIORITIES.map((priority) => (
-                    <option key={priority} value={priority}>
-                      {priority}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="field">
-                <label htmlFor="edit-technician">Technician</label>
-                <select
-                  id="edit-technician"
-                  value={draft.assignedTo}
-                  onChange={(event) => setDraft({ ...draft, assignedTo: event.target.value })}
-                >
-                  <option value="">No technician</option>
-                  {technicians
-                    .filter((technician) => technician.available)
-                    .map((technician) => (
-                      <option key={technician.id} value={technician.id}>
-                        {technician.name} ({technician.id})
-                      </option>
-                    ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="field">
-              <label htmlFor="edit-reply">Draft reply</label>
-              <textarea
-                id="edit-reply"
-                rows={3}
-                maxLength={300}
-                value={draft.draftReply}
-                onChange={(event) => setDraft({ ...draft, draftReply: event.target.value })}
-              />
-            </div>
-
-            <button type="submit" className="button" disabled={busy}>
-              Save changes
+          ) : (
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => void run(() => api.setStatus(ticket.id, 'Resolved'), 'Ticket resolved.')}
+            >
+              Mark resolved
             </button>
-          </form>
-        </>
+          )}
+        </section>
       )}
-
-      {role === 'supervisor' && ticket.status === 'Assigned' && (
-        <div className="actions">
-          <button
-            type="button"
-            className="button"
-            disabled={busy}
-            onClick={() => void run(() => api.setStatus(ticket.id, 'InProgress'), 'Ticket is in progress.')}
-          >
-            Mark in progress
-          </button>
-        </div>
-      )}
-
-      {role === 'supervisor' && ticket.status === 'InProgress' && (
-        <div className="actions">
-          <button
-            type="button"
-            className="button"
-            disabled={busy}
-            onClick={() => void run(() => api.setStatus(ticket.id, 'Resolved'), 'Ticket resolved.')}
-          >
-            Mark resolved
-          </button>
-        </div>
-      )}
-    </section>
+    </div>
   );
 }

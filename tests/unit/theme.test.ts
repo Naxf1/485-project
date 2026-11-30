@@ -45,9 +45,9 @@ const fakeRoot = (): ThemeRoot & { attributes: Record<string, string> } => {
 };
 
 describe('theme preference', () => {
-  it('defaults to system when nothing is stored', () => {
-    expect(readPreference(new FakeStorage())).toBe('system');
-    expect(readPreference(null)).toBe('system');
+  it('defaults to light when nothing is stored', () => {
+    expect(readPreference(new FakeStorage())).toBe('light');
+    expect(readPreference(null)).toBe('light');
   });
 
   it('reads a stored preference and ignores unknown values', () => {
@@ -56,7 +56,7 @@ describe('theme preference', () => {
     expect(readPreference(storage)).toBe('dark');
 
     storage.setItem(THEME_STORAGE_KEY, 'purple');
-    expect(parsePreference(storage.getItem(THEME_STORAGE_KEY))).toBe('system');
+    expect(parsePreference(storage.getItem(THEME_STORAGE_KEY))).toBe('light');
   });
 
   it('follows the operating system while on system', () => {
@@ -69,9 +69,10 @@ describe('theme preference', () => {
     expect(resolveTheme('light', true)).toBe('light');
   });
 
-  it('cycles light to system to dark', () => {
-    expect(nextPreference('light', 'light')).toBe('system');
+  it('flips between light and dark', () => {
+    expect(nextPreference('light', 'light')).toBe('dark');
     expect(nextPreference('system', 'light')).toBe('dark');
+    expect(nextPreference('system', 'dark')).toBe('light');
     expect(nextPreference('dark', 'dark')).toBe('light');
   });
 
@@ -117,7 +118,7 @@ describe('theme toggle', () => {
     expect(storage.getItem(THEME_STORAGE_KEY)).toBe('light');
   });
 
-  it('returns to system and follows the operating system again', () => {
+  it('switches a light user to dark even when the system is dark', () => {
     const root = fakeRoot();
     const storage = new FakeStorage();
 
@@ -128,10 +129,10 @@ describe('theme toggle', () => {
       storage,
     });
 
-    expect(result.preference).toBe('system');
+    expect(result.preference).toBe('dark');
     expect(result.resolved).toBe('dark');
     expect(root.attributes['data-theme']).toBe('dark');
-    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('system');
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
   it('keeps working when the browser blocks storage', () => {

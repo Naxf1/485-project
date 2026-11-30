@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, getToken, setToken, type User } from './api';
 import { BrandLink } from './components/BrandLink';
 import { ThemeToggle } from './components/ThemeToggle';
+import { Avatar } from './components/Badges';
+import { initials } from './format';
 import { homeViewFor } from './nav';
 import { LoginView } from './views/LoginView';
 import { NewTicketView } from './views/NewTicketView';
@@ -53,7 +55,7 @@ export function App(): JSX.Element {
   if (!ready) {
     return (
       <main className="shell">
-        <p className="muted">Loading…</p>
+        <p className="muted loading-line">Loading…</p>
       </main>
     );
   }
@@ -104,8 +106,12 @@ export function App(): JSX.Element {
           )}
         </nav>
         <div className="who">
-          <span>
-            {user.name} <span className="muted">· {user.role}</span>
+          <span className="who-id">
+            <Avatar text={initials(user.name)} size="sm" />
+            <span className="who-text">
+              <span className="who-name">{user.name}</span>
+              <span className="who-role">{user.role}</span>
+            </span>
           </span>
           <ThemeToggle />
           <button type="button" className="button button-quiet" onClick={signOut}>
@@ -121,9 +127,12 @@ export function App(): JSX.Element {
               refresh();
               setView('mine');
             }}
+            onOpen={openReview}
           />
         )}
-        {view === 'mine' && <MyTicketsView key={refreshKey} onOpen={openReview} />}
+        {view === 'mine' && (
+          <MyTicketsView key={refreshKey} onOpen={openReview} onNew={() => setView('new')} />
+        )}
         {view === 'queue' && <QueueView key={refreshKey} onOpen={openReview} />}
         {view === 'review' && selectedId && (
           <ReviewView

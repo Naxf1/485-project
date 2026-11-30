@@ -193,13 +193,15 @@ The registry exposes `TOOL_NAMES` and `executeTool(name, args)`; there is no wri
 
 | View | Route | Role | Content |
 |---|---|---|---|
-| Login | `/` | public | pick a synthetic user (reporter or supervisor) |
-| New ticket | `/new` | reporter | form + field errors + suggestion preview after submit |
-| My tickets | `/tickets` | reporter | status, category, priority |
-| Queue | `/queue` | supervisor | new tickets with suggestion, needsHuman badge |
-| Review | `/queue/:id` | supervisor | suggestion, approve, edit form, status actions |
+| Login | `/` | public | pick a synthetic user (reporter or supervisor); short explanation of the three-step flow |
+| New ticket | `/new` | reporter | form + field errors + character counters; step-by-step progress while the agent runs; suggestion preview after submit |
+| My tickets | `/tickets` | reporter | status, category, priority badges; relative time; rows open the ticket |
+| Queue | `/queue` | supervisor | tabs *Needs decision / In work / Closed* with counts; summary tiles; suggestion and needsHuman badge; sorted by priority |
+| Review | `/queue/:id` | supervisor | status stepper, suggestion card, decision panel (approve or edit, then save and assign), next-step status action |
 
 Styling: plain CSS with tokens, AA contrast, visible focus, labelled inputs, keyboard operable.
+Light theme by default with a light ↔ dark toggle; tokens live in `styles.css`, the T-12 layout
+rules in `ui.css`.
 
 ---
 

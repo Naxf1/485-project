@@ -108,14 +108,13 @@ export function ThemeToggle(): JSX.Element {
   }, [preference, systemDark]);
 
   const upcoming = nextPreference(preference, resolved);
-  const current = preference === 'system' ? `System (${resolved})` : LABELS[preference];
 
   return (
     <button
       type="button"
       className="icon-button"
-      aria-label="Toggle dark mode"
-      title={`Theme: ${current} — switch to ${LABELS[upcoming]}`}
+      aria-label={`Switch to ${LABELS[upcoming].toLowerCase()} theme`}
+      title={`Switch to ${LABELS[upcoming].toLowerCase()} theme`}
       onClick={toggle}
     >
       {resolved === 'dark' ? <SunIcon /> : <MoonIcon />}
