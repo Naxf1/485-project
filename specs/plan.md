@@ -50,7 +50,7 @@ flowchart TB
 | Fit to the brief | 5 views, 10 endpoints, 6 tables, 1 deploy target | same scope, more platform lock-in |
 | Setup cost for a 1-person team | one process, one file DB, no external service | managed Postgres + hosting account |
 | Agent testability | `LlmClient` interface, fake model, no network in tests | SDK couples agent to provider runtime |
-| Offline demo | runs with `LLM_PROVIDER=fake` | needs hosted DB and provider key |
+| Offline demo | not supported: the app always calls a real provider (`devai` by default) | needs hosted DB and provider key |
 | Downside accepted | hand-written plumbing (routing, auth) | less plumbing, but heavier dependency and lock-in |
 
 **Decision:** Option A. The graded risk here is *testability and explainability*, not scale.
@@ -136,12 +136,13 @@ export interface LlmClient {
 }
 ```
 
-- `FakeLlm` (used by tests and `LLM_PROVIDER=fake`): a deterministic policy that reads the
+- `FakeLlm` (test double only, not a selectable provider): a deterministic policy that reads the
   ticket text, strips instruction-like sentences, classifies by keyword table, requests the four
   tools in order, then emits the suggestion JSON. Accepts a `variationSeed` so repeated runs can
   differ in wording while the decision stays stable.
-- `OpenAiLlm` / `AnthropicLlm`: thin adapters that translate messages and tool schemas to the
-  provider API and parse the reply into `LlmStep`. Never used in tests.
+- `DevaiLlm` (default provider, `LLM_PROVIDER=devai`) and `GeminiLlm` (`LLM_PROVIDER=gemini`): thin
+  adapters over one shared `OpenAiCompatibleLlm` client that translates messages and tool schemas to the
+  provider API and parses the reply into `LlmStep`. Never used in tests.
 
 ### 4.2 Loop (`backend/src/agent/triage-agent.ts`)
 

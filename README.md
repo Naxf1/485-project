@@ -21,15 +21,16 @@ connection to any real KSU system.
 
 ## Run it (step by step)
 
-Six steps from a fresh clone to a running app. Steps 1–4 use the built-in fake model, so
-everything works with no key and no network; step 5 puts Gemini in the loop.
+Five steps from a fresh clone to a running app. DevAI is the only default model provider: every
+ticket submission calls it, so you need its base url, model id and key before the app will start.
+(The deterministic fake model still exists, but only as the test double — it is not selectable.)
 
 ### 1. Prerequisites
 
 - Node.js 24 (any current LTS works) and npm 10+
 - git
-- For step 5 only: a free Gemini API key from <https://aistudio.google.com> — "Get API key",
-  no credit card
+- Your DevAI API settings: the OpenAI-compatible base url (for example `https://your-devai-host/v1`),
+  the model id, and an API key
 
 ### 2. Clone and install
 
@@ -39,10 +40,24 @@ cd 485-project
 npm install
 ```
 
-### 3. Create `.env` and the database
+### 3. Create `.env` with the DevAI settings and the database
 
 ```bash
 cp .env.example .env      # Windows: copy .env.example .env
+```
+
+Then fill these three lines in `.env` — nothing else is needed for a local run:
+
+```bash
+LLM_PROVIDER=devai                          # the default; the only main provider
+LLM_BASE_URL=https://your-devai-host/v1       # OpenAI-compatible base url, required
+LLM_MODEL=your-devai-model-id                 # required, there is no default
+LLM_API_KEY=your-devai-key                   # never commit this
+```
+
+Create and seed the database:
+
+```bash
 npm run db:generate       # Prisma client
 npm run db:push           # create the SQLite schema
 npm run db:seed           # 3 users, 6 technicians, 12 tickets, suggestions
@@ -58,11 +73,15 @@ npm run build             # lint + frontend type-check + Vite build into fronten
 npm start                 # http://localhost:3000
 ```
 
-Startup prints the active provider, for example:
+Startup prints the active provider:
 
 ```
-Triage API listening on http://localhost:3000 (LLM: fake / deterministic fake, DB: sqlite file)
+Triage API listening on http://localhost:3000 (LLM: devai / your-devai-model-id, DB: sqlite file)
 ```
+
+That line is the proof DevAI is in the loop: the provider name and the model id come from `.env`. If
+one of the three settings is missing, startup stops with a message naming it (`LLM_BASE_URL is
+required`, `LLM_MODEL is required`, `LLM_API_KEY is required`) instead of calling the wrong endpoint.
 
 For hot reload instead of a build, use two terminals:
 
@@ -71,9 +90,17 @@ npm run dev               # API on http://localhost:3000
 npm run dev:web           # UI on http://localhost:5173 (proxies /api to 3000)
 ```
 
-### 5. Switch the agent to Gemini
+Real environment variables win over the file, so a one-off run can override `.env`
+(PowerShell: `$env:LLM_MODEL="other-model"; npm start`).
 
-Add the key to `.env` and change two lines — nothing else in the project moves:
+The DevAI adapter (`backend/src/agent/devai-llm.ts`) shares the OpenAI-compatible client in
+`backend/src/agent/openai-compatible-llm.ts` with the Gemini adapter, minus Gemini's
+thought-signature replay. Everything around it is unchanged: the same four read-only tools, the 5-call
+cap, the 15 s deadline, Zod validation of the output and the `Other` + `needsHuman` fallback.
+
+### 4b. Optional: use Gemini instead
+
+`gemini` is the only alternative provider. Set these lines instead and restart:
 
 ```bash
 # .env
@@ -82,53 +109,18 @@ LLM_MODEL=gemini-3.5-flash-lite     # any Gemini model id; empty falls back to t
 LLM_API_KEY=your-key-from-aistudio.google.com
 ```
 
-Restart `npm start`. `.env` is read once at startup, and real environment variables win over the
-file, so `LLM_PROVIDER=gemini npm start` also works for a one-off run (PowerShell:
-`$env:LLM_PROVIDER="gemini"; npm start`).
+The startup line then reads `(LLM: gemini / gemini-3.5-flash-lite, ...)`. Gemini's free tier
+(roughly 10 requests/minute, 1,500/day) returns `LLM_HTTP_429`, which the loop turns into a fallback
+suggestion flagged for a human.
 
-The startup line must now read:
-
-```
-Triage API listening on http://localhost:3000 (LLM: gemini / gemini-3.5-flash-lite, DB: sqlite file)
-```
-
-That line is the proof the real model is in the loop — if it still says `fake`, the provider did
-not load. Real keys never belong in the repository: `.env` is git-ignored and the test suite
-always uses `FakeLlm`, so `npm test` needs no key.
-
-The adapter (`backend/src/agent/gemini-llm.ts`) talks to Gemini's OpenAI-compatible endpoint, so
-`LLM_BASE_URL` can point at any compatible server instead. Everything around it is unchanged: the
-same four read-only tools, the 5-call cap, the 15 s deadline, Zod validation of the output and the
-`Other` + `needsHuman` fallback. Free-tier limits (roughly 10 requests/minute, 1,500/day) return
-`LLM_HTTP_429`, which the loop turns into a fallback suggestion flagged for a human.
-
-### 5b. Or switch the agent to DevAI
-
-DevAI is a second real provider behind the same `LlmClient`. It has no default endpoint, so the
-base url, the key and the model id all come from `.env`:
-
-```bash
-# .env
-LLM_PROVIDER=devai
-LLM_BASE_URL=https://your-devai-host/v1     # OpenAI-compatible base url, required
-LLM_MODEL=your-devai-model-id               # required, there is no default
-LLM_API_KEY=your-devai-key
-```
-
-Restart `npm start`; the startup line must read `(LLM: devai / your-devai-model-id, ...)`.
-The DevAI adapter (`backend/src/agent/devai-llm.ts`) shares the OpenAI-compatible client in
-`backend/src/agent/openai-compatible-llm.ts` with the Gemini adapter, minus Gemini's
-thought-signature replay. Missing `LLM_BASE_URL`, `LLM_MODEL` or `LLM_API_KEY` stops startup with a
-message naming the missing variable, rather than silently calling the wrong endpoint.
-
-### 6. Confirm the model is really answering
+### 5. Confirm the model is really answering
 
 Open <http://localhost:3000>, sign in as `U-17`, and submit a ticket for **Building 6 / 2A-15**
-describing a broken AC. A real run takes 3–11 s — one model call per tool step — while the fake
-model answers instantly, so latency is the quickest tell.
+describing a broken AC. A real run takes a few seconds — one model call per tool step — so the
+latency is the quickest tell that DevAI answered.
 
-Measured with `gemini-3.5-flash-lite` on 2026-11-17: one AC ticket → `HVAC` / `High`, duplicate
-`T-1038`, technician `TECH-01`, 2 tool calls, 3.6 s, `needsHuman: false`.
+Measured with `gemini-3.5-flash-lite` on 2026-11-17 (the Gemini adapter): one AC ticket → `HVAC` /
+`High`, duplicate `T-1038`, technician `TECH-01`, 2 tool calls, 3.6 s, `needsHuman: false`.
 
 From a terminal instead of the UI:
 
@@ -148,11 +140,11 @@ curl -s -X POST http://localhost:3000/api/tickets \
 | Symptom | Cause and fix |
 |---|---|
 | `LLM_HTTP_401` | wrong or revoked key |
-| `LLM_HTTP_404 ... no longer available` | that model is closed to new keys — set `LLM_MODEL=gemini-3.5-flash-lite` |
-| `LLM_API_KEY is required` | provider is `gemini` or `devai` but the key line in `.env` is empty |
+| `LLM_HTTP_404 ... no longer available` | that model id is not served — check `LLM_MODEL` |
 | `LLM_BASE_URL is required` | provider is `devai` and no OpenAI-compatible base url is set |
 | `LLM_MODEL is required` | provider is `devai` and no model id is set |
-| `LLM_HTTP_429` | free-tier quota hit (about 10 requests/minute); wait a minute |
+| `LLM_API_KEY is required` | the key line in `.env` is empty |
+| `LLM_HTTP_429` | provider quota hit (Gemini's free tier allows about 10 requests/minute); wait a minute |
 | Suggestion is `Other` + `needsHuman: true` | the run failed or passed the 15 s deadline; `GET /api/tickets/:id` shows the run and its error |
 | `EADDRINUSE :::3000` | an earlier server still holds the port — stop it and start again |
 
@@ -211,21 +203,22 @@ local runs keep using `backend/prisma/dev.db`.
    folder (`frontend/dist`) and the `/api` route.
 3. Under **Environment Variables** add:
 
-   | Name | Value |
-   |---|---|
-   | `LLM_PROVIDER` | `gemini` |
-   | `LLM_MODEL` | `gemini-3.5-flash-lite` |
-   | `LLM_API_KEY` | your key from aistudio.google.com |
-   | `SESSION_SECRET` | any long random string (required in production) |
-   | `TURSO_DATABASE_URL` | the `libsql://…` URL |
-   | `TURSO_AUTH_TOKEN` | the Turso token |
+  | Name | Value |
+  |---|---|
+  | `LLM_PROVIDER` | `devai` |
+  | `LLM_BASE_URL` | your DevAI OpenAI-compatible base url, e.g. `https://your-devai-host/v1` |
+  | `LLM_MODEL` | the DevAI model id |
+  | `LLM_API_KEY` | your DevAI key |
+  | `SESSION_SECRET` | any long random string (required in production) |
+  | `TURSO_DATABASE_URL` | the `libsql://…` URL |
+  | `TURSO_AUTH_TOKEN` | the Turso token |
 
 4. **Deploy.** Every later push to `main` redeploys automatically.
 
 ### 3. Check it
 
 - `https://<your-project>.vercel.app/api/health` returns `{"status":"ok"}`.
-- Open the site, sign in as `U-17`, submit a ticket — a real Gemini run takes a few seconds.
+- Open the site, sign in as `U-17`, submit a ticket — a real DevAI run takes a few seconds.
 
 If the page loads but sign-in fails, open the deployment's **Logs** in Vercel: a missing
 `SESSION_SECRET`, `TURSO_*` or `LLM_API_KEY` variable is the usual cause. After changing a
@@ -234,7 +227,7 @@ variable, use **Redeploy** so the function picks it up.
 ## Tests
 
 ```bash
-npm test          # 248 tests, ~2 s, no network
+npm test          # 247 tests, ~2 s, no network
 npm run lint      # TypeScript strict check
 npm run mutation  # Stryker on domain/ and agent/tools/ (~2 min, report in reports/mutation)
 ```
@@ -253,7 +246,7 @@ Recorded evidence (2026-11-17):
   flagged `needsHuman: true`.
 
 The model is always faked in tests through the `LlmClient` interface (`FakeLlm`), so runs are
-deterministic and offline; the Gemini and DevAI adapters are tested against a stubbed `fetch`.
+deterministic and offline; the DevAI and Gemini adapters are tested against a stubbed `fetch`.
 
 ## Agent safety rules
 
@@ -294,9 +287,9 @@ An illegal transition is rejected with `409`.
 |---|---|---|
 | `PORT` | `3000` | API port |
 | `DATABASE_URL` | `file:./dev.db` | SQLite file (relative to `backend/prisma`) |
-| `LLM_PROVIDER` | `fake` | `fake` (deterministic, offline), `gemini` or `devai` (real model) |
-| `LLM_MODEL` | `gemini-3.5-flash-lite` for gemini | model id; required for `devai`; `fake-triage-v1` is ignored by the real adapters |
-| `LLM_API_KEY` | — | required when `LLM_PROVIDER=gemini` or `devai`; never commit it |
+| `LLM_PROVIDER` | `devai` | `devai` (main model) or `gemini` (alternative); there is no offline provider |
+| `LLM_MODEL` | — for devai, `gemini-3.5-flash-lite` for gemini | model id; required for `devai`; `fake-triage-v1` is ignored by the real adapters |
+| `LLM_API_KEY` | — | required for both providers; never commit it |
 | `LLM_BASE_URL` | Gemini endpoint for gemini | required for `devai`; optional override for any OpenAI-compatible server |
 | `TURSO_DATABASE_URL` | — | when set, use this Turso / libSQL database instead of the SQLite file (needed on Vercel) |
 | `TURSO_AUTH_TOKEN` | — | access token for the Turso database |

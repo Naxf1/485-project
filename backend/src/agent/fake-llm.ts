@@ -52,9 +52,10 @@ const REASON_TEMPLATES: readonly ((category: string, priority: string, duplicate
   ];
 
 /**
- * Deterministic stand-in for a provider model. It follows the same contract as a real
- * `LlmClient`: request tools, read the results, then return one JSON suggestion.
- * `variationSeed` only changes wording and tie-breaking, never a clear decision.
+ * Deterministic stand-in for a provider model, used only as a test double: it is not a
+ * selectable provider (see `createLlm`). It follows the same contract as a real `LlmClient`:
+ * request tools, read the results, then return one JSON suggestion. `variationSeed` only
+ * changes wording and tie-breaking, never a clear decision.
  */
 export class FakeLlm implements LlmClient {
   private readonly mode: FakeMode;

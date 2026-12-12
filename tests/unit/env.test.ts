@@ -12,13 +12,17 @@ const tempEnvFile = (content: string): string => {
 };
 
 describe('readEnv — provider settings [FR-19]', () => {
-  it('defaults to the fake provider with no key or model', () => {
+  it('defaults to the devai provider with no key, model or base url', () => {
     const env = readEnv({});
 
-    expect(env.llmProvider).toBe('fake');
+    expect(env.llmProvider).toBe('devai');
     expect(env.llmApiKey).toBe('');
     expect(env.llmModel).toBe('');
     expect(env.llmBaseUrl).toBe('');
+  });
+
+  it('rejects the removed fake provider', () => {
+    expect(() => readEnv({ LLM_PROVIDER: 'fake' })).toThrow('LLM_PROVIDER');
   });
 
   it('accepts the gemini provider and reads its key, model and base url', () => {

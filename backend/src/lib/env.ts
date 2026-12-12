@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { AGENT_TIMEOUT_MS } from './constants.js';
 
-export const LLM_PROVIDERS = ['fake', 'gemini', 'devai', 'openai', 'anthropic'] as const;
+export const LLM_PROVIDERS = ['devai', 'gemini'] as const;
 
 export type LlmProvider = (typeof LLM_PROVIDERS)[number];
 
@@ -27,7 +27,7 @@ const isProvider = (value: string): value is LlmProvider =>
 
 export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const port = Number.parseInt(source.PORT ?? '3000', 10);
-  const providerName = source.LLM_PROVIDER ?? 'fake';
+  const providerName = source.LLM_PROVIDER ?? 'devai';
   const sessionSecret = source.SESSION_SECRET ?? '';
   const rawTimeout = Number.parseInt(source.LLM_TIMEOUT_MS ?? '', 10);
 
