@@ -86,6 +86,8 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-11a `GeminiLlm` behind `LlmClient`: OpenAI-compatible endpoint, tool calling, timeout, 401/429 handling
 - [x] T-11b `createLlm` factory (fake by default, gemini when keyed) and a `.env` loader so `npm start` reads `.env`
 - [x] T-11c **Done when:** tests cover request shape, the tool round trip, error mapping and provider selection, and the app runs with `LLM_PROVIDER=gemini`
+- [x] T-11d `DevaiLlm` as a second real provider: shared `OpenAiCompatibleLlm` client, `LLM_PROVIDER=devai` requires `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`, no default endpoint, no thought-signature replay
+- [x] T-11e **Done when:** `tests/unit/devai-llm.test.ts` and the provider-selection tests pass and `README` step 5b documents the DevAI settings
 
 ### T-12 UI refresh — [FR-16, FR-15, FR-12, NFR-08]
 - [x] T-12a Queue: tabs *Needs decision / In work / Closed* with counts, so approved tickets stay reachable for the InProgress → Resolved steps; summary tiles (waiting, high/urgent, flagged by agent, in work); sorted by priority then age; whole card clickable

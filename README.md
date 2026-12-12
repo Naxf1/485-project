@@ -102,6 +102,25 @@ same four read-only tools, the 5-call cap, the 15 s deadline, Zod validation of 
 `Other` + `needsHuman` fallback. Free-tier limits (roughly 10 requests/minute, 1,500/day) return
 `LLM_HTTP_429`, which the loop turns into a fallback suggestion flagged for a human.
 
+### 5b. Or switch the agent to DevAI
+
+DevAI is a second real provider behind the same `LlmClient`. It has no default endpoint, so the
+base url, the key and the model id all come from `.env`:
+
+```bash
+# .env
+LLM_PROVIDER=devai
+LLM_BASE_URL=https://your-devai-host/v1     # OpenAI-compatible base url, required
+LLM_MODEL=your-devai-model-id               # required, there is no default
+LLM_API_KEY=your-devai-key
+```
+
+Restart `npm start`; the startup line must read `(LLM: devai / your-devai-model-id, ...)`.
+The DevAI adapter (`backend/src/agent/devai-llm.ts`) shares the OpenAI-compatible client in
+`backend/src/agent/openai-compatible-llm.ts` with the Gemini adapter, minus Gemini's
+thought-signature replay. Missing `LLM_BASE_URL`, `LLM_MODEL` or `LLM_API_KEY` stops startup with a
+message naming the missing variable, rather than silently calling the wrong endpoint.
+
 ### 6. Confirm the model is really answering
 
 Open <http://localhost:3000>, sign in as `U-17`, and submit a ticket for **Building 6 / 2A-15**
@@ -128,10 +147,11 @@ curl -s -X POST http://localhost:3000/api/tickets \
 
 | Symptom | Cause and fix |
 |---|---|
-| `LLM_API_KEY is required` | provider is `gemini` but the key line in `.env` is empty |
 | `LLM_HTTP_401` | wrong or revoked key |
 | `LLM_HTTP_404 ... no longer available` | that model is closed to new keys — set `LLM_MODEL=gemini-3.5-flash-lite` |
-| `LLM_HTTP_503` | model overloaded — retry, or pick another id |
+| `LLM_API_KEY is required` | provider is `gemini` or `devai` but the key line in `.env` is empty |
+| `LLM_BASE_URL is required` | provider is `devai` and no OpenAI-compatible base url is set |
+| `LLM_MODEL is required` | provider is `devai` and no model id is set |
 | `LLM_HTTP_429` | free-tier quota hit (about 10 requests/minute); wait a minute |
 | Suggestion is `Other` + `needsHuman: true` | the run failed or passed the 15 s deadline; `GET /api/tickets/:id` shows the run and its error |
 | `EADDRINUSE :::3000` | an earlier server still holds the port — stop it and start again |
@@ -214,14 +234,14 @@ variable, use **Redeploy** so the function picks it up.
 ## Tests
 
 ```bash
-npm test          # 229 tests, ~1.7 s, no network
+npm test          # 248 tests, ~2 s, no network
 npm run lint      # TypeScript strict check
 npm run mutation  # Stryker on domain/ and agent/tools/ (~2 min, report in reports/mutation)
 ```
 
 | Suite | What it proves |
 |---|---|
-| `tests/unit/` | validation boundaries, priority rules, duplicate rule, the four read-only tools, the agent loop, the Gemini adapter, env parsing |
+| `tests/unit/` | validation boundaries, priority rules, duplicate rule, the four read-only tools, the agent loop, the Gemini and DevAI adapters, env parsing |
 | `tests/integration/` | API status codes 201/400/401/403/404/409, role isolation, approval, override + audit, NFR checks |
 | `tests/ai/` | repeated-run stability, metamorphic rewording, prompt-injection resistance |
 
@@ -233,7 +253,7 @@ Recorded evidence (2026-11-17):
   flagged `needsHuman: true`.
 
 The model is always faked in tests through the `LlmClient` interface (`FakeLlm`), so runs are
-deterministic and offline; the Gemini adapter is tested against a stubbed `fetch`.
+deterministic and offline; the Gemini and DevAI adapters are tested against a stubbed `fetch`.
 
 ## Agent safety rules
 
@@ -274,12 +294,10 @@ An illegal transition is rejected with `409`.
 |---|---|---|
 | `PORT` | `3000` | API port |
 | `DATABASE_URL` | `file:./dev.db` | SQLite file (relative to `backend/prisma`) |
-| `LLM_PROVIDER` | `fake` | `fake` (deterministic, offline) or `gemini` (real model) |
-| `LLM_MODEL` | `gemini-3.5-flash-lite` for gemini | model id; `fake-triage-v1` is ignored by the Gemini adapter |
-| `LLM_API_KEY` | — | required when `LLM_PROVIDER=gemini`; never commit it |
-| `LLM_BASE_URL` | Gemini OpenAI-compatible endpoint | override for any OpenAI-compatible server |
-| `LLM_TIMEOUT_MS` | `15000` | hard deadline for one agent run |
-| `SESSION_SECRET` | dev fallback | required when `NODE_ENV=production` (always on Vercel) |
+| `LLM_PROVIDER` | `fake` | `fake` (deterministic, offline), `gemini` or `devai` (real model) |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` for gemini | model id; required for `devai`; `fake-triage-v1` is ignored by the real adapters |
+| `LLM_API_KEY` | — | required when `LLM_PROVIDER=gemini` or `devai`; never commit it |
+| `LLM_BASE_URL` | Gemini endpoint for gemini | required for `devai`; optional override for any OpenAI-compatible server |
 | `TURSO_DATABASE_URL` | — | when set, use this Turso / libSQL database instead of the SQLite file (needed on Vercel) |
 | `TURSO_AUTH_TOKEN` | — | access token for the Turso database |
 
@@ -288,10 +306,9 @@ An illegal transition is rejected with `409`.
 ```
 backend/src/
   domain/        pure rules: validation, priority, duplicate, injection stripping
-  agent/         LlmClient, FakeLlm, GeminiLlm, prompt, read-only tools, triage loop
   http/          Express app, token auth, role middleware, routes
   repositories/  in-memory and Prisma implementations behind one interface
-backend/prisma/  schema, seed script, synthetic seed data
+  agent/         LlmClient, FakeLlm, GeminiLlm, DevaiLlm, prompt, read-only tools, triage loop
 frontend/src/    React + Vite: login, new ticket, my tickets, queue, review
 tests/           unit, integration, ai, fixtures
 specs/           spec, plan, tasks, traceability
