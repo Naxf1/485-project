@@ -106,6 +106,16 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-13d `npm run turso:setup`: create the tables in Turso and seed it; README "Deploy to Vercel" guide
 - [x] T-13e **Done when:** `npm test` and `npm run build` pass, the local app still runs on the SQLite file, and the API compiled to plain JS answers `/api/health` and lists the seeded tickets from a libSQL database
 
+### T-14 Desert Stone Metro redesign — [FR-16, FR-17, FR-12, NFR-08]
+- [x] T-14a Design system: warm stone palette, category line colours, terracotta for Urgent only, self-hosted Readex Pro, new logo and favicon, `DESIGN.md` and `PRODUCT.md`
+- [x] T-14b Metro line component (category = line, status = stations) and the Today summary panel beside every list
+- [x] T-14c Queue and My tickets rows as paper tickets with a tear-off stub coloured by priority
+- [x] T-14d New ticket as a ticket machine: amber progress display, paper feed, printed ticket, synthesised print sound with a remembered Sound switch
+- [x] T-14e `GET /api/tickets/:id` also returns the ticket's audit `history` (read-only); seeded tickets get an agent run and their past status changes
+- [x] T-14f Ticket page: printed ticket log (station, time, actor, note, gap) replaces the stepper
+- [x] T-14g Sign-in: demo accounts shown as passes with role-coloured stubs
+- [x] T-14h **Done when:** `tests/integration/api.test.ts` (history) and `tests/unit/ticket-log.test.ts` pass with the full suite, lint and `npm run build` succeed, and every view works in light, dark and at phone width
+
 ## Phase 5 — close-out
 
 - [x] C-01a Close the NFR test gaps: validation cost (NFR-01), agent deadline (NFR-02),

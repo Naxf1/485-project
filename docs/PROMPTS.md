@@ -222,3 +222,57 @@ Run the app locally so I can review it, and do not commit or push until I approv
 Result: task T-12 in `specs/tasks.md`. This updates Prompt 3, section 3: the theme now
 defaults to **Light**, and the toggle is a plain light ↔ dark switch labelled "Switch to dark
 theme" / "Switch to light theme" (the *System* option was removed).
+
+## Prompt 5
+
+```text
+Project: Fixlane (campus maintenance ticket triage app, TypeScript/Node, React + Vite frontend).
+Redesign the frontend with a stronger, original visual identity. Keep the name "Fixlane", the
+tagline, the light/dark switch, the demo accounts, every view and every API rule.
+Show me a picture of each design idea before writing code, and do not commit or push until I approve.
+
+## 1. Visual identity
+- Theme: "Desert Stone Metro". Every ticket travels a metro line: its category is the line colour
+  and its status (New → Triaged → Assigned → In progress → Resolved) is the row of stations.
+- Warm stone background, muted earth colours for the category lines, terracotta only for Urgent.
+- Self-hosted Readex Pro font with tabular numbers; a new logo and favicon built from a line and a station.
+- Keep a "Today" summary panel beside every list (waiting, high or urgent, flagged, in work).
+
+## 2. Tickets shaped like real tickets
+- Show every ticket in Queue and My tickets as a paper ticket: a body (title, place, time, agent
+  note, metro line) and a tear-off stub with the ticket number, separated by a dashed tear line
+  with round notches.
+- Colour the stub with the ticket's priority: Urgent solid terracotta, High, Medium and Low in
+  their soft badge colours.
+
+## 3. Report a problem: the ticket machine
+- Turn the form into a sand-stone ticket machine: the fields sit on its screen, the button reads
+  "Print my ticket", and the finished ticket slides out of a slot in its priority colour.
+- Show the agent's progress on the machine's own amber display: five lights that turn on one by
+  one; the last only when the answer arrives. Paper starts feeding out of the slot meanwhile.
+- Play a short printer sound (synthesised in the browser, no audio files) when the ticket prints,
+  with a Sound on/off switch that is remembered.
+
+## 4. Ticket page: the printed ticket log
+- Replace the horizontal stepper with a receipt printed from a slot beside the ticket: one line
+  per station on a vertical rail in the category colour, with the time, who acted, a short note
+  ("Approved by SUP-01 → TECH-01") and the time between stations.
+- Return the ticket's recorded decisions (audit history) from GET /api/tickets/:id, read-only.
+- Give the seeded tickets a realistic past (an agent run and their status changes) so the demo
+  shows full logs.
+
+## 5. Sign-in page
+- Show the three demo accounts as passes in the same ticket shape: "Pass · Reporter" stubs in
+  green and a dark "Pass · Supervisor" stub.
+
+## Done when
+- Every page works in light and dark themes and at phone width, stays keyboard reachable and
+  labelled, and respects reduced motion.
+- Tests are written first for the history endpoint and the ticket log; `npm test` passes.
+- Record the work as task T-14 in `specs/tasks.md`, update `specs/traceability.md`, and document
+  the design system in `DESIGN.md`.
+- After my approval, commit with the task and requirement IDs in the message and push to main.
+```
+
+Result: task T-14 in `specs/tasks.md`. The UI from Prompt 4 is replaced by the Desert Stone Metro
+design; the ticket detail endpoint now also returns `history`.
