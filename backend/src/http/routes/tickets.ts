@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CATEGORIES, MAX_REPLY_LENGTH, PRIORITIES, STATUSES } from '../../lib/constants.js';
 import type { TicketStatus } from '../../lib/constants.js';
 import type { Ticket } from '../../domain/types.js';
+import { suggestionFor } from '../../domain/types.js';
 import { validateNewTicket } from '../../domain/validation.js';
 import { runTriage } from '../../agent/triage-agent.js';
 import { canTransition } from '../../services/lifecycle.js';
@@ -80,7 +81,7 @@ export function ticketRoutes(ctx: AppContext): Router {
       await ctx.repos.suggestions.upsert(suggestion);
       const triaged = await ctx.repos.tickets.update(ticket.id, { status: 'Triaged' });
 
-      res.status(201).json({ ticket: triaged, suggestion });
+      res.status(201).json({ ticket: triaged, suggestion: suggestionFor(user.role, suggestion) });
     } catch (error) {
       next(error);
     }
@@ -112,7 +113,10 @@ export function ticketRoutes(ctx: AppContext): Router {
       const withSuggestions = await Promise.all(
         tickets.map(async (ticket) => ({
           ...ticket,
-          suggestion: await ctx.repos.suggestions.findByTicketId(ticket.id),
+          suggestion: suggestionFor(
+            user.role,
+            await ctx.repos.suggestions.findByTicketId(ticket.id),
+          ),
         })),
       );
 
@@ -147,7 +151,12 @@ export function ticketRoutes(ctx: AppContext): Router {
       // Raw agent errors can name internal endpoints, so only supervisors receive them.
       const visibleRuns =
         user.role === 'supervisor' ? runs : runs.map((run) => ({ ...run, error: null }));
-      res.json({ ticket, suggestion, runs: visibleRuns, history });
+      res.json({
+        ticket,
+        suggestion: suggestionFor(user.role, suggestion),
+        runs: visibleRuns,
+        history,
+      });
     } catch (error) {
       next(error);
     }

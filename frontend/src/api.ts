@@ -9,15 +9,19 @@ export interface User {
   role: Role;
 }
 
+/**
+ * The agent's suggestion. Reporters receive only ticketId, category, priority and draftReply;
+ * the reasoning, flag and picks below are sent to supervisors only.
+ */
 export interface Suggestion {
   ticketId: string;
   category: Category;
   priority: Priority;
-  possibleDuplicateOf: string | null;
-  suggestedTechnician: string | null;
   draftReply: string;
-  reason: string;
-  needsHuman: boolean;
+  possibleDuplicateOf?: string | null;
+  suggestedTechnician?: string | null;
+  reason?: string;
+  needsHuman?: boolean;
 }
 
 export interface Ticket {

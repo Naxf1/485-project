@@ -13,6 +13,7 @@ import {
   type Ticket,
 } from '../api';
 import { CategoryBadge, PriorityBadge, Spinner, StatusBadge } from '../components/Badges';
+import { ReplyCard } from '../components/ReplyCard';
 import { SuggestionCard } from '../components/SuggestionCard';
 import { fullDate, timeAgo } from '../format';
 import { ArrowLeftIcon, CheckIcon } from '../components/Icons';
@@ -220,10 +221,11 @@ export function ReviewView({
 
       <div className={canDecide ? 'review-grid' : undefined}>
         {suggestion ? (
-          <SuggestionCard
-            suggestion={suggestion}
-            technicianName={isSupervisor ? technicianName : undefined}
-          />
+          isSupervisor ? (
+            <SuggestionCard suggestion={suggestion} technicianName={technicianName} />
+          ) : (
+            <ReplyCard suggestion={suggestion} />
+          )
         ) : (
           canDecide && (
             <p className="alert alert-warn" role="status">

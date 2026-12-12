@@ -7,7 +7,7 @@ import {
   type Suggestion,
   type Ticket,
 } from '../api';
-import { SuggestionCard } from '../components/SuggestionCard';
+import { ReplyCard } from '../components/ReplyCard';
 import { TicketStub } from '../components/TicketStub';
 import { TriagePipeline } from '../components/TriagePipeline';
 import { SoundOffIcon, SoundOnIcon } from '../components/Icons';
@@ -274,20 +274,11 @@ export function NewTicketView({
               category={suggestion.category}
               priority={suggestion.priority}
               onOpen={onOpen}
-              note={
-                <span className="queue-reason">
-                  <span className="agent-tag">Agent</span>
-                  {suggestion.reason}
-                </span>
-              }
-              badges={
-                suggestion.needsHuman && <span className="badge badge-warn">Needs human</span>
-              }
             />
           </div>
         )}
 
-        {printed && <SuggestionCard suggestion={suggestion} />}
+        {printed && <ReplyCard suggestion={suggestion} />}
       </section>
 
       <aside className="card how-card" aria-labelledby="how-title">

@@ -42,6 +42,18 @@ export interface Suggestion {
   needsHuman: boolean;
 }
 
+/** What a reporter receives: the agent's reasoning, flags and picks stay with supervisors. */
+export type ReporterSuggestion = Pick<Suggestion, 'ticketId' | 'category' | 'priority' | 'draftReply'>;
+
+export function suggestionFor(
+  role: User['role'],
+  suggestion: Suggestion | null,
+): Suggestion | ReporterSuggestion | null {
+  if (!suggestion || role === 'supervisor') return suggestion;
+  const { ticketId, category, priority, draftReply } = suggestion;
+  return { ticketId, category, priority, draftReply };
+}
+
 export type AgentOutcome = 'ok' | 'limit' | 'error';
 
 export interface AgentRunRecord {

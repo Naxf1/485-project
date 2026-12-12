@@ -10,6 +10,10 @@ import type { Repos } from '../../backend/src/repositories/types';
 const now = new Date('2026-10-20T12:00:00.000Z');
 const secret = 'test-secret';
 
+/** The only suggestion fields a reporter receives; the rest are supervisor notes. */
+const REPORTER_FIELDS = ['category', 'draftReply', 'priority', 'ticketId'];
+const SUPERVISOR_ONLY = ['reason', 'needsHuman', 'suggestedTechnician', 'possibleDuplicateOf'];
+
 const setup = (): { app: Express; repos: Repos } => {
   const repos = createInMemoryRepos(buildSeedData(now));
   const app = createApp({ repos, llm: new FakeLlm(), secret, now: () => now });
@@ -187,7 +191,7 @@ describe('reading tickets [FR-14, FR-16]', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.ticket.id).toBe('T-1048');
-    expect(response.body.suggestion.needsHuman).toBe(false);
+    expect(Object.keys(response.body.suggestion).sort()).toEqual(REPORTER_FIELDS);
   });
 });
 
@@ -436,5 +440,59 @@ describe('agent errors stay private [FR-17, NFR-07]', () => {
       .get('/api/tickets/T-1048')
       .set('Authorization', `Bearer ${supervisor}`);
     expect(full.body.runs.at(-1).error).toContain('gateway.internal.example');
+  });
+});
+
+describe('reporters see only the reply, supervisors see the reasoning [FR-16, FR-12]', () => {
+  it('gives a reporter only category, priority and the draft reply right after submitting', async () => {
+    const { app } = setup();
+    const token = await login(app, 'U-17');
+    const response = await request(app)
+      .post('/api/tickets')
+      .set('Authorization', `Bearer ${token}`)
+      .send(validTicket);
+
+    expect(response.status).toBe(201);
+    expect(Object.keys(response.body.suggestion).sort()).toEqual(REPORTER_FIELDS);
+  });
+
+  it('hides the supervisor notes in the reporter list', async () => {
+    const { app } = setup();
+    const token = await login(app, 'U-17');
+    const response = await request(app).get('/api/tickets').set('Authorization', `Bearer ${token}`);
+
+    const withSuggestion = response.body.tickets.filter(
+      (ticket: { suggestion: unknown }) => ticket.suggestion,
+    );
+    expect(withSuggestion.length).toBeGreaterThan(0);
+    for (const ticket of withSuggestion) {
+      for (const field of SUPERVISOR_ONLY) expect(ticket.suggestion).not.toHaveProperty(field);
+    }
+  });
+
+  it('still gives a supervisor the full suggestion', async () => {
+    const { app } = setup();
+    const token = await login(app, 'SUP-01');
+    const one = await request(app)
+      .get('/api/tickets/T-1048')
+      .set('Authorization', `Bearer ${token}`);
+    const list = await request(app).get('/api/tickets').set('Authorization', `Bearer ${token}`);
+
+    for (const field of SUPERVISOR_ONLY) expect(one.body.suggestion).toHaveProperty(field);
+    const listed = list.body.tickets.find((ticket: { id: string }) => ticket.id === 'T-1048');
+    expect(listed.suggestion.needsHuman).toBe(false);
+  });
+
+  it('still stores the full suggestion for a reporter-submitted ticket', async () => {
+    const { app, repos } = setup();
+    const token = await login(app, 'U-17');
+    const response = await request(app)
+      .post('/api/tickets')
+      .set('Authorization', `Bearer ${token}`)
+      .send(validTicket);
+
+    const stored = await repos.suggestions.findByTicketId(response.body.ticket.id);
+    expect(stored?.reason.length).toBeGreaterThan(0);
+    expect(typeof stored?.needsHuman).toBe('boolean');
   });
 });
