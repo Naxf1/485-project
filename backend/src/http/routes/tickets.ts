@@ -143,7 +143,8 @@ export function ticketRoutes(ctx: AppContext): Router {
 
       const suggestion = await ctx.repos.suggestions.findByTicketId(ticket.id);
       const runs = await ctx.repos.runs.listByTicket(ticket.id);
-      res.json({ ticket, suggestion, runs });
+      const history = await ctx.repos.audit.listByTicket(ticket.id);
+      res.json({ ticket, suggestion, runs, history });
     } catch (error) {
       next(error);
     }

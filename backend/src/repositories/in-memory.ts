@@ -14,6 +14,8 @@ export interface SeedData {
   technicians?: Technician[];
   tickets?: Ticket[];
   suggestions?: Suggestion[];
+  runs?: AgentRunRecord[];
+  audit?: AuditEntry[];
 }
 
 const byNewest = (a: Ticket, b: Ticket): number => b.createdAt.localeCompare(a.createdAt);
@@ -23,8 +25,8 @@ export function createInMemoryRepos(seed: SeedData = {}): Repos {
   const technicians: Technician[] = [...(seed.technicians ?? [])];
   const tickets: Ticket[] = (seed.tickets ?? []).map((ticket) => ({ ...ticket }));
   const suggestions: Suggestion[] = (seed.suggestions ?? []).map((s) => ({ ...s }));
-  const runs: AgentRunRecord[] = [];
-  const audit: AuditEntry[] = [];
+  const runs: AgentRunRecord[] = (seed.runs ?? []).map((run) => ({ ...run }));
+  const audit: AuditEntry[] = (seed.audit ?? []).map((entry) => ({ ...entry }));
 
   const nextNumericId = (): number => {
     const numbers = tickets

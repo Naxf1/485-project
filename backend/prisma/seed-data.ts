@@ -1,10 +1,77 @@
 import type { SeedData } from '../src/repositories/in-memory.js';
-import type { Suggestion, Ticket, Technician, User } from '../src/domain/types.js';
+import type {
+  AgentRunRecord,
+  AuditEntry,
+  Suggestion,
+  Ticket,
+  Technician,
+  User,
+} from '../src/domain/types.js';
 
 const HOUR = 3_600_000;
 
+const MINUTE = 60_000;
+
 const hoursAgo = (now: Date, hours: number): string =>
   new Date(now.getTime() - hours * HOUR).toISOString();
+
+/** Status steps a seeded ticket has already passed after approval, in order. */
+const STEPS_AFTER_APPROVAL: Record<string, Ticket['status'][]> = {
+  InProgress: ['InProgress'],
+  Resolved: ['InProgress', 'Resolved'],
+};
+
+/**
+ * The past each seeded ticket would have if it had gone through the app: one agent run a
+ * minute after it was reported, then the supervisor's approval and each later status
+ * change, spread between the approval and now. Only decided tickets get audit entries.
+ */
+export function seedHistory(
+  now: Date,
+  tickets: Ticket[],
+): { runs: AgentRunRecord[]; audit: AuditEntry[] } {
+  const runs: AgentRunRecord[] = tickets.map((ticket) => ({
+    ticketId: ticket.id,
+    toolCalls: 3,
+    outcome: 'ok',
+    durationMs: 1800,
+    error: null,
+    createdAt: new Date(Date.parse(ticket.createdAt) + MINUTE).toISOString(),
+  }));
+
+  const audit: AuditEntry[] = [];
+  for (const ticket of tickets) {
+    const approver = ticket.approvedBy;
+    if (!approver || !ticket.approvedAt) continue;
+    audit.push({
+      ticketId: ticket.id,
+      actorId: approver,
+      action: 'approve',
+      field: 'status',
+      oldValue: 'New',
+      newValue: 'Assigned',
+      at: ticket.approvedAt,
+    });
+
+    const approvedHoursAgo = (now.getTime() - Date.parse(ticket.approvedAt)) / HOUR;
+    const steps = STEPS_AFTER_APPROVAL[ticket.status] ?? [];
+    let previous: Ticket['status'] = 'Assigned';
+    steps.forEach((step, index) => {
+      audit.push({
+        ticketId: ticket.id,
+        actorId: approver,
+        action: 'status',
+        field: 'status',
+        oldValue: previous,
+        newValue: step,
+        at: hoursAgo(now, approvedHoursAgo * (index === 0 ? 0.7 : 0.3)),
+      });
+      previous = step;
+    });
+  }
+
+  return { runs, audit };
+}
 
 const users: User[] = [
   { id: 'U-17', name: 'Sara Al-Harbi', role: 'reporter' },
@@ -264,6 +331,7 @@ export function buildSeedData(now: Date): SeedData {
     })),
     tickets,
     suggestions: suggestions.map((suggestion) => ({ ...suggestion })),
+    ...seedHistory(now, tickets),
   };
 }
 

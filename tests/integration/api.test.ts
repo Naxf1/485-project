@@ -339,3 +339,75 @@ describe('technicians [FR-08]', () => {
     expect(response.status).toBe(403);
   });
 });
+
+describe('ticket history for the printed log [FR-16, FR-17]', () => {
+  it('returns every decision on a ticket in order, with who and when', async () => {
+    const { app } = setup();
+    const supervisor = await login(app, 'SUP-01');
+    await request(app)
+      .post('/api/tickets/T-1048/approve')
+      .set('Authorization', `Bearer ${supervisor}`);
+    await request(app)
+      .post('/api/tickets/T-1048/status')
+      .set('Authorization', `Bearer ${supervisor}`)
+      .send({ status: 'InProgress' });
+
+    const reporter = await login(app, 'U-17');
+    const response = await request(app)
+      .get('/api/tickets/T-1048')
+      .set('Authorization', `Bearer ${reporter}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.history).toEqual([
+      {
+        ticketId: 'T-1048',
+        actorId: 'SUP-01',
+        action: 'approve',
+        field: 'status',
+        oldValue: 'New',
+        newValue: 'Assigned',
+        at: now.toISOString(),
+      },
+      {
+        ticketId: 'T-1048',
+        actorId: 'SUP-01',
+        action: 'status',
+        field: 'status',
+        oldValue: 'Assigned',
+        newValue: 'InProgress',
+        at: now.toISOString(),
+      },
+    ]);
+  });
+
+  it('returns an empty history for a ticket nobody has decided yet', async () => {
+    const { app } = setup();
+    const token = await login(app, 'SUP-01');
+
+    const response = await request(app)
+      .get('/api/tickets/T-1049')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.body.history).toEqual([]);
+    expect(response.body.runs).toHaveLength(1);
+  });
+
+  it('seeds past tickets with the agent run and each status step, oldest first', async () => {
+    const { app } = setup();
+    const token = await login(app, 'SUP-01');
+
+    const response = await request(app)
+      .get('/api/tickets/T-1039')
+      .set('Authorization', `Bearer ${token}`);
+
+    const created = Date.parse(response.body.ticket.createdAt as string);
+    expect(response.body.runs).toHaveLength(1);
+    expect(Date.parse(response.body.runs[0].createdAt as string) - created).toBe(60_000);
+    const history = response.body.history as { newValue: string; actorId: string; at: string }[];
+    expect(history.map((entry) => entry.newValue)).toEqual(['Assigned', 'InProgress', 'Resolved']);
+    expect(history.every((entry) => entry.actorId === 'SUP-01')).toBe(true);
+    expect(history[0]?.at).toBe(response.body.ticket.approvedAt);
+    const times = history.map((entry) => Date.parse(entry.at));
+    expect(times[0]! < times[1]! && times[1]! < times[2]! && times[2]! <= now.getTime()).toBe(true);
+  });
+});

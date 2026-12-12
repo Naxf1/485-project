@@ -71,6 +71,14 @@ async function main(): Promise<void> {
     });
   }
 
+  for (const run of data.runs ?? []) {
+    await prisma.agentRun.create({ data: { ...run, createdAt: new Date(run.createdAt) } });
+  }
+
+  for (const entry of data.audit ?? []) {
+    await prisma.auditLog.create({ data: { ...entry, at: new Date(entry.at) } });
+  }
+
   const counts = {
     users: await prisma.user.count(),
     technicians: await prisma.technician.count(),
