@@ -63,21 +63,45 @@ export function LoginView({ onSignedIn }: { onSignedIn: (user: User) => void }):
             who is available, then proposes a category, priority and technician — nothing is
             assigned until a supervisor approves.
           </p>
-          <ol
-            className="metro-rail flow-rail"
-            aria-label="How it works"
-            style={{ ['--progress' as string]: 100 }}
-          >
-            <li className="station is-done">
-              <span className="station-name">Reporter submits</span>
-            </li>
-            <li className="station is-done">
-              <span className="station-name">Agent suggests</span>
-            </li>
-            <li className="station is-here">
-              <span className="station-name">Supervisor decides</span>
-            </li>
-          </ol>
+          <div className="stamp-ticket">
+            <ol className="stamp-body" aria-label="How it works">
+              <li className="stamp-slot stamp-reporter">
+                <span className="stamp" aria-hidden="true">
+                  Filed
+                </span>
+                <span className="slot-role">
+                  Reporter<span className="visually-hidden"> submits the problem</span>
+                </span>
+              </li>
+              <li className="stamp-slot stamp-agent">
+                <span className="stamp" aria-hidden="true">
+                  Read
+                </span>
+                <span className="slot-role">
+                  Agent
+                  <span className="visually-hidden">
+                    {' '}
+                    suggests a category, priority and technician
+                  </span>
+                </span>
+              </li>
+              <li className="stamp-slot stamp-supervisor">
+                <span className="stamp" aria-hidden="true">
+                  Sign
+                  <br />
+                  here
+                </span>
+                <span className="slot-role">
+                  Supervisor<span className="visually-hidden"> approves or edits</span>
+                </span>
+              </li>
+            </ol>
+            <div className="stamp-stub" aria-hidden="true">
+              <span className="stub-label">Ticket</span>
+              <span className="stub-id">T-1007</span>
+            </div>
+          </div>
+          <p className="muted small stamp-note">Only the supervisor's stamp assigns the work.</p>
         </section>
 
         <section className="login-passes" aria-labelledby="sign-in-title">
