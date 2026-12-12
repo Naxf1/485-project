@@ -203,6 +203,7 @@ describe('agent safety [FR-10, FR-11]', () => {
     expect(result.suggestion.reason).toBe(
       "The agent's answer could not be read, so a supervisor decides.",
     );
+    expect(result.run.error).toMatch(/^invalid model output: /);
   });
 
   it('drops a technician id that does not exist', async () => {

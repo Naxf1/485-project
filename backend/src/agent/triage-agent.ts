@@ -1,5 +1,4 @@
-import { z } from 'zod';
-import { AGENT_TIMEOUT_MS, CATEGORIES, MAX_REPLY_LENGTH, MAX_TOOL_CALLS, PRIORITIES } from '../lib/constants.js';
+import { AGENT_TIMEOUT_MS, MAX_REPLY_LENGTH, MAX_TOOL_CALLS } from '../lib/constants.js';
 import type { Category } from '../lib/constants.js';
 import { findDuplicate } from '../domain/duplicate.js';
 import { stripInstructions } from '../domain/injection.js';
@@ -7,20 +6,10 @@ import type { AgentOutcome, AgentRunRecord, Suggestion, Ticket } from '../domain
 import type { Repos } from '../repositories/types.js';
 import type { LlmClient, LlmMessage } from './llm.js';
 import { SYSTEM_PROMPT } from './prompt.js';
+import { readSuggestionDraft } from './read-answer.js';
+import type { SuggestionDraft } from './read-answer.js';
 import { executeTool, isToolName } from './tools/index.js';
 import type { ToolName } from './tools/index.js';
-
-const SuggestionDraftSchema = z.object({
-  category: z.enum(CATEGORIES),
-  priority: z.enum(PRIORITIES),
-  possibleDuplicateOf: z.string().nullable().optional(),
-  suggestedTechnician: z.string().nullable().optional(),
-  draftReply: z.string().min(1).max(MAX_REPLY_LENGTH),
-  reason: z.string().min(1).max(240),
-  needsHuman: z.boolean().optional(),
-});
-
-type SuggestionDraft = z.infer<typeof SuggestionDraftSchema>;
 
 export interface TriageDeps {
   repos: Repos;
@@ -66,7 +55,7 @@ function fallbackSuggestion(
   const detail =
     outcome === 'limit'
       ? `The agent stopped after ${MAX_TOOL_CALLS} tool calls without an answer, so a supervisor decides.`
-      : error === 'invalid model output'
+      : error?.startsWith('invalid model output')
         ? "The agent's answer could not be read, so a supervisor decides."
         : error === 'agent timeout'
           ? 'The agent ran out of time, so a supervisor decides.'
@@ -188,10 +177,10 @@ export async function runTriage(ticket: Ticket, deps: TriageDeps): Promise<Triag
         continue;
       }
 
-      const parsed = SuggestionDraftSchema.safeParse(JSON.parse(step.text));
-      if (!parsed.success) {
+      const parsed = readSuggestionDraft(step.text);
+      if (!parsed.ok) {
         outcome = 'error';
-        error = 'invalid model output';
+        error = `invalid model output: ${parsed.detail}`;
         break;
       }
 
@@ -200,12 +189,7 @@ export async function runTriage(ticket: Ticket, deps: TriageDeps): Promise<Triag
     }
   } catch (caught) {
     outcome = 'error';
-    error =
-      caught instanceof SyntaxError
-        ? 'invalid model output'
-        : caught instanceof Error
-          ? caught.message
-          : String(caught);
+    error = caught instanceof Error ? caught.message : String(caught);
   }
 
   const run: AgentRunRecord = {
