@@ -2265,12 +2265,12 @@ textarea:focus-visible {
   .stamp {
     width: 52px;
     height: 52px;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .slot-role {
-    font-size: 0.625rem;
-    letter-spacing: 0.04em;
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
   }
 
   .stamp-stub {
