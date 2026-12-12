@@ -61,10 +61,18 @@ function fallbackSuggestion(
   outcome: AgentOutcome,
   error: string | null,
 ): Suggestion {
+  // The raw error (endpoint addresses, provider messages) stays in the agent run record
+  // and is never shown in the suggestion, which reporters and supervisors both read.
   const detail =
     outcome === 'limit'
-      ? `agent limit: stopped after ${MAX_TOOL_CALLS} tool calls`
-      : `agent error: ${error ?? 'unknown'}`;
+      ? `The agent stopped after ${MAX_TOOL_CALLS} tool calls without an answer, so a supervisor decides.`
+      : error === 'invalid model output'
+        ? "The agent's answer could not be read, so a supervisor decides."
+        : error === 'agent timeout'
+          ? 'The agent ran out of time, so a supervisor decides.'
+          : error?.startsWith('tool: ')
+            ? 'A lookup step of the agent failed, so a supervisor decides.'
+            : 'The agent could not reach the AI model, so a supervisor decides.';
 
   return {
     ticketId: ticket.id,
@@ -167,7 +175,7 @@ export async function runTriage(ticket: Ticket, deps: TriageDeps): Promise<Triag
 
         if (!result.ok || !isToolName(step.name)) {
           outcome = 'error';
-          error = `${step.name}: ${result.error ?? 'not an allowed tool'}`;
+          error = `tool: ${step.name}: ${result.error ?? 'not an allowed tool'}`;
           break;
         }
 
@@ -192,7 +200,12 @@ export async function runTriage(ticket: Ticket, deps: TriageDeps): Promise<Triag
     }
   } catch (caught) {
     outcome = 'error';
-    error = caught instanceof Error ? caught.message : String(caught);
+    error =
+      caught instanceof SyntaxError
+        ? 'invalid model output'
+        : caught instanceof Error
+          ? caught.message
+          : String(caught);
   }
 
   const run: AgentRunRecord = {

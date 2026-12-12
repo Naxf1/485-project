@@ -152,7 +152,41 @@ describe('agent safety [FR-10, FR-11]', () => {
     expect(result.suggestion.priority).toBe('Medium');
     expect(result.suggestion.suggestedTechnician).toBeNull();
     expect(result.suggestion.needsHuman).toBe(true);
-    expect(result.suggestion.reason).toContain('error');
+    expect(result.suggestion.reason).toBe(
+      'The agent could not reach the AI model, so a supervisor decides.',
+    );
+    expect(result.run.error).not.toBeNull();
+  });
+
+  it('never shows the raw model error, such as an endpoint address, to users', async () => {
+    const repos = reposWith();
+    const leaky = {
+      next: async () => {
+        throw new Error(
+          'Failed to parse URL from "https://gateway.internal.example/v1"/chat/completions',
+        );
+      },
+    };
+    const result = await runTriage(ticket(), { repos, llm: leaky, now });
+
+    expect(result.suggestion.reason).not.toContain('http');
+    expect(result.suggestion.reason).toBe(
+      'The agent could not reach the AI model, so a supervisor decides.',
+    );
+    expect(result.run.error).toContain('gateway.internal.example');
+  });
+
+  it('explains a tool-limit stop in plain words', async () => {
+    const repos = reposWith();
+    const result = await runTriage(ticket(), {
+      repos,
+      llm: new FakeLlm({ mode: 'always-tool' }),
+      now,
+    });
+
+    expect(result.suggestion.reason).toBe(
+      'The agent stopped after 5 tool calls without an answer, so a supervisor decides.',
+    );
   });
 
   it('falls back to Other when the model returns invalid JSON', async () => {
@@ -166,6 +200,9 @@ describe('agent safety [FR-10, FR-11]', () => {
     expect(result.run.outcome).toBe('error');
     expect(result.suggestion.category).toBe('Other');
     expect(result.suggestion.needsHuman).toBe(true);
+    expect(result.suggestion.reason).toBe(
+      "The agent's answer could not be read, so a supervisor decides.",
+    );
   });
 
   it('drops a technician id that does not exist', async () => {

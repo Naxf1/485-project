@@ -90,6 +90,7 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-11e **Done when:** `tests/unit/devai-llm.test.ts` and the provider-selection tests pass and `README` step 5b documents the DevAI settings
 - [x] T-11f DevAI becomes the only default provider: `LLM_PROVIDER` accepts `devai | gemini`, defaults to `devai`, and `fake` is no longer selectable; `FakeLlm` stays as the test double
 - [x] T-11g **Done when:** `readEnv` and `createLlm` tests cover the new default and the rejected `fake` name, the full suite passes with `FakeLlm`, and `README` + `.env.example` describe the DevAI settings
+- [x] T-11h Agent failures show a plain reason (no endpoint or provider message); the raw error stays in the agent run and only supervisors receive it; `LLM_*` values ignore pasted quotes and spaces
 ### T-12 UI refresh — [FR-16, FR-15, FR-12, NFR-08]
 - [x] T-12a Queue: tabs *Needs decision / In work / Closed* with counts, so approved tickets stay reachable for the InProgress → Resolved steps; summary tiles (waiting, high/urgent, flagged by agent, in work); sorted by priority then age; whole card clickable
 - [x] T-12b Review: status stepper (New → Resolved, all steps checked once resolved), agent suggestion card, decision panel (approve, or edit then save and assign), technician names instead of IDs, "next step" action for Assigned / InProgress

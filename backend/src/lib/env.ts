@@ -25,9 +25,17 @@ const DEV_SECRET = 'dev-only-secret-do-not-use-in-production';
 const isProvider = (value: string): value is LlmProvider =>
   (LLM_PROVIDERS as readonly string[]).includes(value);
 
+/** Trim spaces and one pair of matching quotes pasted around a value (e.g. from JSON). */
+export function cleanValue(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  const quoted = /^(["'])(.*)\1$/s.exec(trimmed);
+  return quoted ? (quoted[2] ?? '').trim() : trimmed;
+}
+
 export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const port = Number.parseInt(source.PORT ?? '3000', 10);
-  const providerName = source.LLM_PROVIDER ?? 'devai';
+  const providerName = cleanValue(source.LLM_PROVIDER) || 'devai';
   const sessionSecret = source.SESSION_SECRET ?? '';
   const rawTimeout = Number.parseInt(source.LLM_TIMEOUT_MS ?? '', 10);
 
@@ -45,9 +53,9 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     port: Number.isFinite(port) ? port : 3000,
     sessionSecret: sessionSecret || DEV_SECRET,
     llmProvider: providerName,
-    llmApiKey: source.LLM_API_KEY ?? '',
-    llmModel: source.LLM_MODEL ?? '',
-    llmBaseUrl: source.LLM_BASE_URL ?? '',
+    llmApiKey: cleanValue(source.LLM_API_KEY) ?? '',
+    llmModel: cleanValue(source.LLM_MODEL) ?? '',
+    llmBaseUrl: cleanValue(source.LLM_BASE_URL) ?? '',
     databaseUrl: source.DATABASE_URL ?? 'file:./dev.db',
     llmTimeoutMs: Number.isFinite(rawTimeout) && rawTimeout > 0 ? rawTimeout : AGENT_TIMEOUT_MS,
   };

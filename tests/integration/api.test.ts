@@ -411,3 +411,30 @@ describe('ticket history for the printed log [FR-16, FR-17]', () => {
     expect(times[0]! < times[1]! && times[1]! < times[2]! && times[2]! <= now.getTime()).toBe(true);
   });
 });
+
+describe('agent errors stay private [FR-17, NFR-07]', () => {
+  it('shows a reporter the run time but not the raw agent error; a supervisor still sees it', async () => {
+    const { app, repos } = setup();
+    await repos.runs.record({
+      ticketId: 'T-1048',
+      toolCalls: 0,
+      outcome: 'error',
+      durationMs: 10,
+      error: 'Failed to parse URL from "https://gateway.internal.example/v1"',
+      createdAt: now.toISOString(),
+    });
+
+    const reporter = await login(app, 'U-17');
+    const own = await request(app)
+      .get('/api/tickets/T-1048')
+      .set('Authorization', `Bearer ${reporter}`);
+    expect(JSON.stringify(own.body.runs)).not.toContain('gateway.internal.example');
+    expect(own.body.runs.at(-1).createdAt).toBe(now.toISOString());
+
+    const supervisor = await login(app, 'SUP-01');
+    const full = await request(app)
+      .get('/api/tickets/T-1048')
+      .set('Authorization', `Bearer ${supervisor}`);
+    expect(full.body.runs.at(-1).error).toContain('gateway.internal.example');
+  });
+});

@@ -144,7 +144,10 @@ export function ticketRoutes(ctx: AppContext): Router {
       const suggestion = await ctx.repos.suggestions.findByTicketId(ticket.id);
       const runs = await ctx.repos.runs.listByTicket(ticket.id);
       const history = await ctx.repos.audit.listByTicket(ticket.id);
-      res.json({ ticket, suggestion, runs, history });
+      // Raw agent errors can name internal endpoints, so only supervisors receive them.
+      const visibleRuns =
+        user.role === 'supervisor' ? runs : runs.map((run) => ({ ...run, error: null }));
+      res.json({ ticket, suggestion, runs: visibleRuns, history });
     } catch (error) {
       next(error);
     }

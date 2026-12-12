@@ -53,6 +53,24 @@ describe('readEnv — provider settings [FR-19]', () => {
     expect(env.llmBaseUrl).toBe('https://api.devai.example/v1');
   });
 
+  it('ignores quotes and spaces pasted around the model settings', () => {
+    const env = readEnv({
+      LLM_PROVIDER: ' "devai" ',
+      LLM_API_KEY: '"devai-test-key"',
+      LLM_MODEL: "'devai-chat'",
+      LLM_BASE_URL: '"https://api.devai.example/v1" ',
+    });
+
+    expect(env.llmProvider).toBe('devai');
+    expect(env.llmApiKey).toBe('devai-test-key');
+    expect(env.llmModel).toBe('devai-chat');
+    expect(env.llmBaseUrl).toBe('https://api.devai.example/v1');
+  });
+
+  it('keeps a quote that is part of the value', () => {
+    expect(readEnv({ LLM_API_KEY: 'ab"cd' }).llmApiKey).toBe('ab"cd');
+  });
+
   it('rejects a provider name with no adapter', () => {
     expect(() => readEnv({ LLM_PROVIDER: 'gemmini' })).toThrow('LLM_PROVIDER');
   });
