@@ -138,6 +138,7 @@ export function App(): JSX.Element {
           <ReviewView
             ticketId={selectedId}
             role={isSupervisor ? 'supervisor' : 'reporter'}
+            viewerId={user.id}
             onBack={() => {
               refresh();
               setView(isSupervisor ? 'queue' : 'mine');

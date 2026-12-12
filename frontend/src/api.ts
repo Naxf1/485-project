@@ -1,13 +1,7 @@
 export type Role = 'reporter' | 'supervisor';
 export type Priority = 'Low' | 'Medium' | 'High' | 'Urgent';
 export type Category =
-  | 'Electrical'
-  | 'Plumbing'
-  | 'HVAC'
-  | 'Furniture'
-  | 'IT'
-  | 'Cleaning'
-  | 'Other';
+  'Electrical' | 'Plumbing' | 'HVAC' | 'Furniture' | 'IT' | 'Cleaning' | 'Other';
 
 export interface User {
   id: string;
@@ -42,6 +36,22 @@ export interface Ticket {
   approvedBy: string | null;
   approvedAt: string | null;
   humanOverride: boolean;
+}
+
+/** One recorded decision on a ticket (approval, edit or status change). */
+export interface AuditEntry {
+  ticketId: string;
+  actorId: string;
+  action: string;
+  field: string | null;
+  oldValue: string | null;
+  newValue: string | null;
+  at: string;
+}
+
+/** An agent run on a ticket; only its time is used on screen. */
+export interface AgentRun {
+  createdAt: string;
 }
 
 export interface TicketWithSuggestion extends Ticket {
@@ -126,9 +136,12 @@ export const api = {
   listTickets: () => request<{ tickets: TicketWithSuggestion[] }>('/api/tickets'),
 
   getTicket: (id: string) =>
-    request<{ ticket: Ticket; suggestion: Suggestion | null; runs: unknown[] }>(
-      `/api/tickets/${encodeURIComponent(id)}`,
-    ),
+    request<{
+      ticket: Ticket;
+      suggestion: Suggestion | null;
+      runs: AgentRun[];
+      history: AuditEntry[];
+    }>(`/api/tickets/${encodeURIComponent(id)}`),
 
   createTicket: (input: NewTicketInput) =>
     request<{ ticket: Ticket; suggestion: Suggestion }>('/api/tickets', {
@@ -143,7 +156,12 @@ export const api = {
 
   edit: (
     id: string,
-    patch: { category?: Category; priority?: Priority; assignedTo?: string | null; draftReply?: string },
+    patch: {
+      category?: Category;
+      priority?: Priority;
+      assignedTo?: string | null;
+      draftReply?: string;
+    },
   ) =>
     request<{ ticket: Ticket }>(`/api/tickets/${encodeURIComponent(id)}/edit`, {
       method: 'POST',

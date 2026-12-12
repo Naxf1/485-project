@@ -4,6 +4,7 @@ import { BrandLink } from '../components/BrandLink';
 import { Avatar, Spinner } from '../components/Badges';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { initials } from '../format';
+import { ChevronRightIcon } from '../components/Icons';
 
 const DEMO_USERS = [
   {
@@ -53,34 +54,36 @@ export function LoginView({ onSignedIn }: { onSignedIn: (user: User) => void }):
 
       <main className="login-main">
         <section className="login-hero">
-          <p className="eyebrow">Campus maintenance triage</p>
           <h1 className="hero-title">
             An agent that suggests,
             <br />a supervisor who decides.
           </h1>
           <p className="muted hero-copy">
             Report a problem in plain words. The triage agent reads recent tickets, room history and
-            who is available, then proposes a category, priority and technician — nothing is assigned
-            until a supervisor approves.
+            who is available, then proposes a category, priority and technician — nothing is
+            assigned until a supervisor approves.
           </p>
-          <ol className="flow" aria-label="How it works">
-            <li>
-              <span className="flow-num">1</span>Reporter submits
+          <ol
+            className="metro-rail flow-rail"
+            aria-label="How it works"
+            style={{ ['--progress' as string]: 100 }}
+          >
+            <li className="station is-done">
+              <span className="station-name">Reporter submits</span>
             </li>
-            <li>
-              <span className="flow-num">2</span>Agent suggests
+            <li className="station is-done">
+              <span className="station-name">Agent suggests</span>
             </li>
-            <li>
-              <span className="flow-num">3</span>Supervisor decides
+            <li className="station is-here">
+              <span className="station-name">Supervisor decides</span>
             </li>
           </ol>
         </section>
 
-        <section className="card login-card">
-          <h2>Sign in</h2>
-          <p className="muted small">
-            Pick a demo account. All data is synthetic — no real student or staff records.
-          </p>
+        <section className="login-passes" aria-labelledby="sign-in-title">
+          <h2 id="sign-in-title" className="passes-title">
+            Pick a ticket to sign in
+          </h2>
 
           {error && (
             <p className="alert" role="alert">
@@ -88,28 +91,44 @@ export function LoginView({ onSignedIn }: { onSignedIn: (user: User) => void }):
             </p>
           )}
 
-          <ul className="plain-list">
+          <ul className="queue">
             {DEMO_USERS.map((user) => (
               <li key={user.id}>
                 <button
                   type="button"
-                  className="account"
+                  className={`ticket pass pass-${user.role}`}
                   onClick={() => void signIn(user.id)}
                   disabled={busy !== null}
                 >
-                  <Avatar text={initials(user.name)} />
-                  <span className="account-text">
-                    <span className="account-name">
-                      {user.name}
-                      <span className={`role-tag role-${user.role}`}>{user.role}</span>
+                  <span className="ticket-body">
+                    <Avatar text={initials(user.name)} />
+                    <span className="account-text">
+                      <span className="account-name">
+                        {user.name}
+                        <span className="visually-hidden">, {user.role}</span>
+                      </span>
+                      <span className="account-blurb">{user.blurb}</span>
                     </span>
-                    <span className="account-blurb">{user.blurb}</span>
                   </span>
-                  {busy === user.id ? <Spinner /> : <span className="chevron" aria-hidden="true">›</span>}
+                  <span className="ticket-stub" aria-hidden="true">
+                    <span className="stub-label">Pass</span>
+                    <span className="stub-role">{user.role}</span>
+                    <span className="stub-enter">
+                      {busy === user.id ? (
+                        <Spinner />
+                      ) : (
+                        <>
+                          Enter <ChevronRightIcon />
+                        </>
+                      )}
+                    </span>
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
+
+          <p className="muted small">All data is synthetic — no real student or staff records.</p>
         </section>
       </main>
     </div>

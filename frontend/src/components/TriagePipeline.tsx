@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const STEPS = [
   'Ticket received',
@@ -8,31 +8,27 @@ const STEPS = [
   'Suggestion ready',
 ];
 
-/** How long each in-between step stays "current" while the agent is still working. */
+/**
+ * How long each in-between step stays "current" while the agent is still working. The last
+ * step only lights once the answer has really arrived.
+ */
 const STEP_MS = 1300;
 
-type StepState = 'done' | 'current' | 'todo' | 'flagged';
+type StepState = 'done' | 'here' | 'todo' | 'flagged';
 
 function stepState(index: number, active: number, finished: boolean, flagged: boolean): StepState {
   if (finished) {
     return flagged && index === STEPS.length - 1 ? 'flagged' : 'done';
   }
   if (index < active) return 'done';
-  if (index === active) return 'current';
+  if (index === active) return 'here';
   return 'todo';
 }
 
-function StepMark({ state, index }: { state: StepState; index: number }): JSX.Element {
-  if (state === 'done') return <>✓</>;
-  if (state === 'flagged') return <>!</>;
-  return <>{index + 1}</>;
-}
-
 /**
- * The agent's work as a lane of circles joined by arrows. While `finished` is false the
- * lane advances on a timer (the API answers in one response, so the steps are indicative)
- * and the arrow into the current step flows. Once finished, every step is shown complete
- * and the lane stays on screen; `flagged` marks the last step for human review.
+ * The agent's work shown on the ticket machine's display: a lit readout of the current
+ * step and a row of lamps that light one by one. While `finished` is false the lamps
+ * advance on a timer (the API answers in one response, so the steps are indicative).
  */
 export function TriagePipeline({
   finished,
@@ -46,51 +42,45 @@ export function TriagePipeline({
   useEffect(() => {
     if (finished) return;
     const timer = window.setInterval(
-      () => setActive((current) => Math.min(current + 1, STEPS.length - 1)),
+      () => setActive((current) => Math.min(current + 1, STEPS.length - 2)),
       STEP_MS,
     );
     return () => window.clearInterval(timer);
   }, [finished]);
 
-  const summary = finished
+  const reached = finished ? STEPS.length - 1 : active;
+  const readout = finished
     ? flagged
-      ? 'Finished — flagged for a supervisor to check carefully'
-      : 'Finished — suggestion ready for a supervisor'
-    : 'The triage agent is working…';
+      ? 'Done · flagged for a supervisor'
+      : 'Done · suggestion ready'
+    : `${STEPS[reached]}…`;
 
   return (
     <section
-      className={finished ? 'pipeline is-finished' : 'pipeline'}
-      role="status"
-      aria-live="polite"
+      className={finished ? 'machine-display is-finished' : 'machine-display'}
       aria-label="Triage progress"
     >
-      <p className="pipeline-summary">{summary}</p>
-      <ol className="pipeline-lane">
+      <p className="display-readout" role="status" aria-live="polite">
+        <span className="display-tag">Agent</span>
+        <span className="display-text">{readout}</span>
+        <span className="display-count" aria-hidden="true">
+          {reached + 1}/{STEPS.length}
+        </span>
+      </p>
+      <ol className="display-lamps">
         {STEPS.map((label, index) => {
           const state = stepState(index, active, finished, flagged);
-          const incoming = index === 0 ? null : stepState(index - 1, active, finished, flagged);
-          const flowing = !finished && state === 'current';
-          const filled = state !== 'todo' && incoming !== 'todo';
-
           return (
-            <Fragment key={label}>
-              {index > 0 && (
-                <li
-                  className={`pipe ${filled ? 'is-filled' : ''} ${flowing ? 'is-flowing' : ''}`}
-                  aria-hidden="true"
-                >
-                  <span className="pipe-line" />
-                  <span className="pipe-head" />
-                </li>
-              )}
-              <li className={`node is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
-                <span className="node-dot">
-                  <StepMark state={state} index={index} />
-                </span>
-                <span className="node-label">{label}</span>
-              </li>
-            </Fragment>
+            <li
+              key={label}
+              className={`display-lamp is-${state}`}
+              aria-current={state === 'here' ? 'step' : undefined}
+            >
+              <span className="visually-hidden">
+                {label}
+                {state === 'done' ? ', done' : state === 'todo' ? ', waiting' : ''}
+              </span>
+            </li>
           );
         })}
       </ol>

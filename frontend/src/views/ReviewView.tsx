@@ -6,13 +6,18 @@ import {
   ApiError,
   type Category,
   type Priority,
+  type AgentRun,
+  type AuditEntry,
   type Suggestion,
   type Technician,
   type Ticket,
 } from '../api';
 import { CategoryBadge, PriorityBadge, Spinner, StatusBadge } from '../components/Badges';
 import { SuggestionCard } from '../components/SuggestionCard';
-import { STATUS_STEPS, fullDate, statusLabel, timeAgo } from '../format';
+import { fullDate, timeAgo } from '../format';
+import { ArrowLeftIcon, CheckIcon } from '../components/Icons';
+import { TicketReceipt } from '../components/TicketReceipt';
+import { buildTicketLog } from '../ticketLog';
 
 interface Draft {
   category: Category;
@@ -28,48 +33,21 @@ const toDraft = (ticket: Ticket, suggestion: Suggestion | null): Draft => ({
   draftReply: suggestion?.draftReply ?? '',
 });
 
-function StatusSteps({ status }: { status: string }): JSX.Element {
-  if (status === 'Duplicate') {
-    return (
-      <p className="alert alert-info" role="status">
-        Closed as a duplicate of an earlier ticket.
-      </p>
-    );
-  }
-  // Resolved is the end of the line, so every step (including the last) counts as done.
-  const current =
-    status === 'Resolved'
-      ? STATUS_STEPS.length
-      : STATUS_STEPS.indexOf(status as (typeof STATUS_STEPS)[number]);
-  return (
-    <ol className="steps" aria-label="Ticket progress">
-      {STATUS_STEPS.map((step, index) => (
-        <li
-          key={step}
-          className={index < current ? 'is-done' : index === current ? 'is-current' : undefined}
-          aria-current={index === current ? 'step' : undefined}
-        >
-          <span className="step-dot" aria-hidden="true">
-            {index < current ? '✓' : index + 1}
-          </span>
-          <span className="step-label">{statusLabel(step)}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 export function ReviewView({
   ticketId,
   role,
+  viewerId,
   onBack,
 }: {
   ticketId: string;
   role: 'reporter' | 'supervisor';
+  viewerId: string;
   onBack: () => void;
 }): JSX.Element {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+  const [runs, setRuns] = useState<AgentRun[]>([]);
+  const [history, setHistory] = useState<AuditEntry[]>([]);
   const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditing] = useState(false);
@@ -82,6 +60,8 @@ export function ReviewView({
       const result = await api.getTicket(ticketId);
       setTicket(result.ticket);
       setSuggestion(result.suggestion);
+      setRuns(result.runs);
+      setHistory(result.history);
       setDraft(toDraft(result.ticket, result.suggestion));
 
       if (role === 'supervisor') {
@@ -121,7 +101,7 @@ export function ReviewView({
 
   const back = (
     <button type="button" className="back-link" onClick={onBack}>
-      ← Back to {role === 'supervisor' ? 'queue' : 'my tickets'}
+      <ArrowLeftIcon /> Back to {role === 'supervisor' ? 'queue' : 'my tickets'}
     </button>
   );
 
@@ -144,64 +124,87 @@ export function ReviewView({
     role === 'supervisor' && (ticket.status === 'New' || ticket.status === 'Triaged');
   const isSupervisor = role === 'supervisor';
   const decided = ticket.status !== 'New' && ticket.status !== 'Triaged';
+  const now = Date.now();
+  const log = buildTicketLog({
+    ticket,
+    suggestion,
+    runs,
+    history,
+    viewerId,
+    now,
+    name: isSupervisor ? technicianName : undefined,
+  });
 
   return (
     <div className="stack">
       {back}
 
-      <section className="card">
-        <div className="ticket-head">
-          <div>
-            <p className="eyebrow">
-              {ticket.id} · {ticket.building} · Room {ticket.room}
-            </p>
-            <h1>{ticket.title}</h1>
-            <p className="muted small" title={fullDate(ticket.createdAt)}>
-              Reported {timeAgo(ticket.createdAt)} · {fullDate(ticket.createdAt)}
-            </p>
+      <section className="card ticket-card">
+        <div className="ticket-main">
+          <div className="ticket-head">
+            <div>
+              <h1>{ticket.title}</h1>
+              <p className="ticket-meta">
+                <span className="ticket-id">{ticket.id}</span> {ticket.building} · Room{' '}
+                {ticket.room} ·{' '}
+                <span title={fullDate(ticket.createdAt)}>Reported {timeAgo(ticket.createdAt)}</span>
+              </p>
+            </div>
+            <StatusBadge status={ticket.status} />
           </div>
-          <StatusBadge status={ticket.status} />
-        </div>
 
-        <StatusSteps status={ticket.status} />
+          {ticket.status === 'Duplicate' && (
+            <p className="alert alert-info" role="status">
+              Closed as a duplicate of an earlier ticket.
+            </p>
+          )}
+          <p className="description">{ticket.description}</p>
 
-        <p className="description">{ticket.description}</p>
-
-        {decided && (
-          <dl className="facts">
-            <div>
-              <dt>Category</dt>
-              <dd>
-                <CategoryBadge category={ticket.category} />
-              </dd>
-            </div>
-            <div>
-              <dt>Priority</dt>
-              <dd>
-                <PriorityBadge priority={ticket.priority} />
-              </dd>
-            </div>
-            <div>
-              <dt>Assigned to</dt>
-              <dd>{ticket.assignedTo ? technicianName(ticket.assignedTo) : '—'}</dd>
-            </div>
-            {ticket.duplicateOf && (
+          {decided && (
+            <dl className="facts">
               <div>
-                <dt>Duplicate of</dt>
-                <dd>{ticket.duplicateOf}</dd>
-              </div>
-            )}
-            {ticket.approvedBy && (
-              <div>
-                <dt>Approved by</dt>
+                <dt>Category</dt>
                 <dd>
-                  {ticket.approvedBy}
-                  {ticket.humanOverride && <span className="badge badge-info override">edited</span>}
+                  <CategoryBadge category={ticket.category} />
                 </dd>
               </div>
-            )}
-          </dl>
-        )}
+              <div>
+                <dt>Priority</dt>
+                <dd>
+                  <PriorityBadge priority={ticket.priority} />
+                </dd>
+              </div>
+              <div>
+                <dt>Assigned to</dt>
+                <dd>{ticket.assignedTo ? technicianName(ticket.assignedTo) : '—'}</dd>
+              </div>
+              {ticket.duplicateOf && (
+                <div>
+                  <dt>Duplicate of</dt>
+                  <dd>{ticket.duplicateOf}</dd>
+                </div>
+              )}
+              {ticket.approvedBy && (
+                <div>
+                  <dt>Approved by</dt>
+                  <dd>
+                    {ticket.approvedBy}
+                    {ticket.humanOverride && (
+                      <span className="badge badge-info override">edited</span>
+                    )}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </div>
+
+        <TicketReceipt
+          ticketId={ticket.id}
+          category={ticket.category ?? suggestion?.category ?? null}
+          log={log}
+          now={now}
+        />
       </section>
 
       {notice && (
@@ -222,8 +225,8 @@ export function ReviewView({
             technicianName={isSupervisor ? technicianName : undefined}
           />
         ) : (
-          isSupervisor && (
-            <p className="alert" role="status">
+          canDecide && (
+            <p className="alert alert-warn" role="status">
               The agent produced no suggestion for this ticket. Edit the fields to decide manually.
             </p>
           )
@@ -245,7 +248,7 @@ export function ReviewView({
                     void run(() => api.approve(ticket.id), 'Suggestion approved and assigned.')
                   }
                 >
-                  {busy ? <Spinner /> : '✓'} Approve suggestion
+                  {busy ? <Spinner /> : <CheckIcon />} Approve suggestion
                 </button>
                 <button
                   type="button"
@@ -385,7 +388,9 @@ export function ReviewView({
               type="button"
               className="button"
               disabled={busy}
-              onClick={() => void run(() => api.setStatus(ticket.id, 'Resolved'), 'Ticket resolved.')}
+              onClick={() =>
+                void run(() => api.setStatus(ticket.id, 'Resolved'), 'Ticket resolved.')
+              }
             >
               Mark resolved
             </button>

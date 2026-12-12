@@ -1,4 +1,5 @@
 import { statusLabel } from '../format';
+import { lineClass } from './MetroLine';
 
 export function StatusBadge({ status }: { status: string }): JSX.Element {
   return <span className={`badge badge-${status.toLowerCase()}`}>{statusLabel(status)}</span>;
@@ -16,7 +17,7 @@ export function PriorityBadge({ priority }: { priority: string | null }): JSX.El
 
 export function CategoryBadge({ category }: { category: string | null }): JSX.Element {
   if (!category) return <span className="muted">—</span>;
-  return <span className="badge badge-category">{category}</span>;
+  return <span className={`badge badge-category ${lineClass(category)}`}>{category}</span>;
 }
 
 export function Avatar({ text, size = 'md' }: { text: string; size?: 'sm' | 'md' | 'lg' }): JSX.Element {

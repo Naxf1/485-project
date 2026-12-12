@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, type TicketWithSuggestion } from '../api';
-import { CategoryBadge, PriorityBadge, StatusBadge } from '../components/Badges';
-import { fullDate, priorityRank, timeAgo } from '../format';
+import { StatusBadge } from '../components/Badges';
+import { TicketStub } from '../components/TicketStub';
+import { TodayPanel } from '../components/TodayPanel';
+import { priorityRank } from '../format';
 
 type Tab = 'decide' | 'work' | 'closed';
 
@@ -74,34 +76,15 @@ export function QueueView({ onOpen }: { onOpen: (id: string) => void }): JSX.Ele
   const list = byTab(tab);
 
   return (
-    <div className="stack">
-      <div className="page-head page-head-bare">
-        <div>
-          <h1>Review queue</h1>
-          <p className="muted">Nothing is assigned until you approve or edit the agent’s suggestion.</p>
+    <div className="with-today">
+      <div className="stack">
+        <div className="page-head">
+          <div>
+            <h1>Review queue</h1>
+            <p className="muted">Nothing is assigned until you approve or edit the agent’s suggestion.</p>
+          </div>
         </div>
-      </div>
 
-      <div className="stats">
-        <div className="stat">
-          <span className="stat-value">{waiting.length}</span>
-          <span className="stat-label">Waiting for you</span>
-        </div>
-        <div className={urgent > 0 ? 'stat stat-hot' : 'stat'}>
-          <span className="stat-value">{urgent}</span>
-          <span className="stat-label">High or urgent</span>
-        </div>
-        <div className={flagged > 0 ? 'stat stat-warn' : 'stat'}>
-          <span className="stat-value">{flagged}</span>
-          <span className="stat-label">Flagged by agent</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">{byTab('work').length}</span>
-          <span className="stat-label">In work</span>
-        </div>
-      </div>
-
-      <section className="card card-flush">
         <div className="tabs" role="tablist" aria-label="Ticket groups">
           {TABS.map((entry) => (
             <button
@@ -118,56 +101,60 @@ export function QueueView({ onOpen }: { onOpen: (id: string) => void }): JSX.Ele
           ))}
         </div>
 
-        {list.length === 0 ? (
-          <p className="empty muted">{active.empty}</p>
-        ) : (
-          <ul className="queue" role="tabpanel">
-            {list.map((ticket) => {
-              const priority = effectivePriority(ticket);
-              return (
-                <li key={ticket.id}>
-                  <button
-                    type="button"
-                    className={`queue-item prio-${(priority ?? 'none').toLowerCase()}`}
-                    onClick={() => onOpen(ticket.id)}
-                  >
-                    <div className="queue-main">
-                      <p className="queue-title">
-                        <span className="ticket-id">{ticket.id}</span>
-                        {ticket.title}
-                      </p>
-                      <p className="muted small">
-                        {ticket.building} · {ticket.room} ·{' '}
-                        <span title={fullDate(ticket.createdAt)}>{timeAgo(ticket.createdAt)}</span>
-                      </p>
-                      {tab === 'decide' && ticket.suggestion && (
-                        <p className="queue-reason">
-                          <span className="ai-tag">Agent</span>
-                          {ticket.suggestion.reason}
-                        </p>
-                      )}
-                    </div>
-                    <div className="queue-meta">
-                      {tab !== 'decide' && <StatusBadge status={ticket.status} />}
-                      {ticket.suggestion || ticket.category ? (
-                        <>
-                          <CategoryBadge category={ticket.category ?? ticket.suggestion?.category ?? null} />
-                          <PriorityBadge priority={priority} />
-                          {tab === 'decide' && ticket.suggestion?.needsHuman && (
-                            <span className="badge badge-warn">needs human</span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="badge badge-warn">no suggestion</span>
-                      )}
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+        <section className="ticket-list" role="tabpanel" aria-label={active.label}>
+          {list.length === 0 ? (
+            <p className="card empty">{active.empty}</p>
+          ) : (
+            <ul className="queue">
+              {list.map((ticket) => {
+                const priority = effectivePriority(ticket);
+                const category = ticket.category ?? ticket.suggestion?.category ?? null;
+                const deciding = tab === 'decide';
+                return (
+                  <li key={ticket.id}>
+                    <TicketStub
+                      ticket={ticket}
+                      category={category}
+                      priority={priority}
+                      onOpen={onOpen}
+                      note={
+                        deciding &&
+                        (ticket.suggestion ? (
+                          <span className="queue-reason">
+                            <span className="agent-tag">Agent</span>
+                            {ticket.suggestion.reason}
+                          </span>
+                        ) : (
+                          <span className="queue-reason is-flag">
+                            <span className="agent-tag">Agent</span>
+                            No suggestion — decide manually
+                          </span>
+                        ))
+                      }
+                      badges={
+                        deciding ? (
+                          ticket.suggestion?.needsHuman && <span className="badge badge-warn">Needs human</span>
+                        ) : (
+                          <StatusBadge status={ticket.status} />
+                        )
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <TodayPanel
+        rows={[
+          { label: 'Waiting for you', value: waiting.length },
+          { label: 'High or urgent', value: urgent, tone: 'hot' },
+          { label: 'Flagged by agent', value: flagged, tone: 'warn' },
+          { label: 'In work', value: byTab('work').length },
+        ]}
+      />
     </div>
   );
 }
