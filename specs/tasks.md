@@ -118,6 +118,7 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-14f Ticket page: printed ticket log (station, time, actor, note, gap) replaces the stepper
 - [x] T-14g Sign-in: demo accounts shown as passes with role-coloured stubs
 - [x] T-14h **Done when:** `tests/integration/api.test.ts` (history) and `tests/unit/ticket-log.test.ts` pass with the full suite, lint and `npm run build` succeed, and every view works in light, dark and at phone width
+- [x] T-14i `npm run db:demo`: delete every ticket and load six demo tickets, three per reporter (waiting, in work, resolved) with suggestions and history; `tests/unit/demo-data.test.ts`
 
 ## Phase 5 — close-out
 

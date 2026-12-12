@@ -15,6 +15,7 @@
     "db:generate": "prisma generate --schema backend/prisma/schema.prisma",
     "db:push": "prisma db push --schema backend/prisma/schema.prisma",
     "db:seed": "tsx backend/prisma/seed.ts",
+    "db:demo": "tsx backend/prisma/demo-reset.ts",
     "mutation": "stryker run",
     "turso:setup": "tsx backend/prisma/turso-setup.ts && tsx backend/prisma/seed.ts",
     "postinstall": "prisma generate --schema backend/prisma/schema.prisma"

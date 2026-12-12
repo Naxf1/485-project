@@ -65,6 +65,10 @@ npm run db:seed           # 3 users, 6 technicians, 12 tickets, suggestions
 `db:seed` prints the row counts it created. The database file is `backend/prisma/dev.db` and
 is git-ignored.
 
+For a clean demo, `npm run db:demo` deletes every ticket and loads six demo tickets instead:
+three per reporter (one waiting for the supervisor, one in work, one resolved), each with its
+agent suggestion and history. Users and technicians are kept.
+
 ### 4. Build and start
 
 ```bash
@@ -194,6 +198,13 @@ local runs keep using `backend/prisma/dev.db`.
 
    It prints `Created the tables in Turso.` and the seed counts. Running it again keeps the
    tables and resets the data to the seed.
+
+   To clear the online tickets and load the six demo tickets instead (three per reporter):
+
+   ```powershell
+   # Windows PowerShell
+   $env:TURSO_DATABASE_URL="libsql://…"; $env:TURSO_AUTH_TOKEN="…"; npm run db:demo
+   ```
 
 ### 2. Create the Vercel project
 
