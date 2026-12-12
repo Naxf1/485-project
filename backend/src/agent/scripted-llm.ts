@@ -5,10 +5,10 @@ import { classifyCategory } from './classifier.js';
 import type { LlmClient, LlmMessage, LlmStep } from './llm.js';
 import type { ToolName } from './tools/index.js';
 
-export type FakeMode = 'normal' | 'always-tool' | 'throw' | 'bad-json';
+export type ScriptedMode = 'normal' | 'always-tool' | 'throw' | 'bad-json';
 
-export interface FakeLlmOptions {
-  mode?: FakeMode;
+export interface ScriptedLlmOptions {
+  mode?: ScriptedMode;
   variationSeed?: number;
 }
 
@@ -57,11 +57,11 @@ const REASON_TEMPLATES: readonly ((category: string, priority: string, duplicate
  * request tools, read the results, then return one JSON suggestion. `variationSeed` only
  * changes wording and tie-breaking, never a clear decision.
  */
-export class FakeLlm implements LlmClient {
-  private readonly mode: FakeMode;
+export class ScriptedLlm implements LlmClient {
+  private readonly mode: ScriptedMode;
   private readonly noise: number;
 
-  constructor(options: FakeLlmOptions = {}) {
+  constructor(options: ScriptedLlmOptions = {}) {
     this.mode = options.mode ?? 'normal';
     this.noise = noiseFromSeed(options.variationSeed ?? 0);
   }

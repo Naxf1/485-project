@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { createApp } from '../../backend/src/app';
-import { FakeLlm } from '../../backend/src/agent/fake-llm';
+import { ScriptedLlm } from '../../backend/src/agent/scripted-llm';
 import type { LlmClient, LlmStep } from '../../backend/src/agent/llm';
 import { validateNewTicket } from '../../backend/src/domain/validation';
 import { createInMemoryRepos } from '../../backend/src/repositories/in-memory';
@@ -12,7 +12,7 @@ import { buildSeedData } from '../../backend/prisma/seed-data';
 
 const now = new Date('2026-10-20T12:00:00.000Z');
 
-const setup = (llm: LlmClient = new FakeLlm()): Express =>
+const setup = (llm: LlmClient = new ScriptedLlm()): Express =>
   createApp({ repos: createInMemoryRepos(buildSeedData(now)), llm, secret: 'test-secret', now: () => now });
 
 const login = async (app: Express, userId: string): Promise<string> => {

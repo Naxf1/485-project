@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { createApp } from '../../backend/src/app';
-import { FakeLlm } from '../../backend/src/agent/fake-llm';
+import { ScriptedLlm } from '../../backend/src/agent/scripted-llm';
 import { createInMemoryRepos } from '../../backend/src/repositories/in-memory';
 import { buildSeedData } from '../../backend/prisma/seed-data';
 import type { Repos } from '../../backend/src/repositories/types';
@@ -16,7 +16,7 @@ const SUPERVISOR_ONLY = ['reason', 'needsHuman', 'suggestedTechnician', 'possibl
 
 const setup = (): { app: Express; repos: Repos } => {
   const repos = createInMemoryRepos(buildSeedData(now));
-  const app = createApp({ repos, llm: new FakeLlm(), secret, now: () => now });
+  const app = createApp({ repos, llm: new ScriptedLlm(), secret, now: () => now });
   return { app, repos };
 };
 

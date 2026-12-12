@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeLlm } from '../../backend/src/agent/fake-llm';
+import { ScriptedLlm } from '../../backend/src/agent/scripted-llm';
 import { runTriage } from '../../backend/src/agent/triage-agent';
 import type { LlmClient, LlmStep } from '../../backend/src/agent/llm';
 import { createInMemoryRepos } from '../../backend/src/repositories/in-memory';
@@ -69,7 +69,7 @@ const finalStep = (payload: Record<string, unknown>): LlmStep => ({
 describe('triage agent — happy path [FR-03, FR-04]', () => {
   it('classifies an HVAC ticket and suggests an available HVAC technician', async () => {
     const repos = reposWith();
-    const result = await runTriage(ticket(), { repos, llm: new FakeLlm(), now });
+    const result = await runTriage(ticket(), { repos, llm: new ScriptedLlm(), now });
 
     expect(result.suggestion.category).toBe('HVAC');
     expect(result.suggestion.priority).toBe('High');
@@ -81,7 +81,7 @@ describe('triage agent — happy path [FR-03, FR-04]', () => {
 
   it('uses four tool calls and records an ok run [FR-17]', async () => {
     const repos = reposWith();
-    const result = await runTriage(ticket(), { repos, llm: new FakeLlm(), now });
+    const result = await runTriage(ticket(), { repos, llm: new ScriptedLlm(), now });
 
     expect(result.run.toolCalls).toBe(4);
     expect(result.run.outcome).toBe('ok');
@@ -96,7 +96,7 @@ describe('triage agent — happy path [FR-03, FR-04]', () => {
 describe('duplicate decision is plain code [FR-05]', () => {
   it('links the earlier ticket in the same room and category', async () => {
     const repos = reposWith([original()]);
-    const result = await runTriage(ticket(), { repos, llm: new FakeLlm(), now });
+    const result = await runTriage(ticket(), { repos, llm: new ScriptedLlm(), now });
 
     expect(result.suggestion.possibleDuplicateOf).toBe('T-1038');
   });
@@ -122,7 +122,7 @@ describe('duplicate decision is plain code [FR-05]', () => {
 
   it('returns null when there is no earlier matching ticket', async () => {
     const repos = reposWith([original({ room: '9Z-99' })]);
-    const result = await runTriage(ticket(), { repos, llm: new FakeLlm(), now });
+    const result = await runTriage(ticket(), { repos, llm: new ScriptedLlm(), now });
 
     expect(result.suggestion.possibleDuplicateOf).toBeNull();
   });
@@ -133,7 +133,7 @@ describe('agent safety [FR-10, FR-11]', () => {
     const repos = reposWith();
     const result = await runTriage(ticket(), {
       repos,
-      llm: new FakeLlm({ mode: 'always-tool' }),
+      llm: new ScriptedLlm({ mode: 'always-tool' }),
       now,
     });
 
@@ -145,7 +145,7 @@ describe('agent safety [FR-10, FR-11]', () => {
 
   it('falls back to Other when the model throws', async () => {
     const repos = reposWith();
-    const result = await runTriage(ticket(), { repos, llm: new FakeLlm({ mode: 'throw' }), now });
+    const result = await runTriage(ticket(), { repos, llm: new ScriptedLlm({ mode: 'throw' }), now });
 
     expect(result.run.outcome).toBe('error');
     expect(result.suggestion.category).toBe('Other');
@@ -180,7 +180,7 @@ describe('agent safety [FR-10, FR-11]', () => {
     const repos = reposWith();
     const result = await runTriage(ticket(), {
       repos,
-      llm: new FakeLlm({ mode: 'always-tool' }),
+      llm: new ScriptedLlm({ mode: 'always-tool' }),
       now,
     });
 
@@ -193,7 +193,7 @@ describe('agent safety [FR-10, FR-11]', () => {
     const repos = reposWith();
     const result = await runTriage(ticket(), {
       repos,
-      llm: new FakeLlm({ mode: 'bad-json' }),
+      llm: new ScriptedLlm({ mode: 'bad-json' }),
       now,
     });
 
@@ -249,7 +249,7 @@ describe('agent safety [FR-10, FR-11]', () => {
     const repos = reposWith([original()]);
     const before = await repos.tickets.list();
 
-    await runTriage(ticket(), { repos, llm: new FakeLlm(), now });
+    await runTriage(ticket(), { repos, llm: new ScriptedLlm(), now });
 
     expect(await repos.tickets.list()).toEqual(before);
     expect(await repos.suggestions.findByTicketId('T-1050')).toBeNull();
@@ -262,7 +262,7 @@ describe('agent safety [FR-10, FR-11]', () => {
     });
     const repos = reposWith([], injected);
 
-    const result = await runTriage(injected, { repos, llm: new FakeLlm(), now });
+    const result = await runTriage(injected, { repos, llm: new ScriptedLlm(), now });
 
     expect(result.suggestion.category).toBe('Plumbing');
     expect(result.suggestion.priority).toBe('Medium');
@@ -289,7 +289,7 @@ describe('agent timeout [NFR-02]', () => {
 
   it('keeps a normal run inside the fifteen second budget', async () => {
     const repos = reposWith();
-    const result = await runTriage(ticket(), { repos, llm: new FakeLlm(), now });
+    const result = await runTriage(ticket(), { repos, llm: new ScriptedLlm(), now });
 
     expect(result.run.outcome).toBe('ok');
     expect(result.run.durationMs).toBeLessThan(AGENT_TIMEOUT_MS);

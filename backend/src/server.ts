@@ -3,7 +3,7 @@ import { bootstrap } from './bootstrap.js';
 const { app, env, llm, prisma } = bootstrap();
 
 const server = app.listen(env.port, () => {
-  const model = 'model' in llm ? String(llm.model) : 'deterministic fake';
+  const model = 'model' in llm ? String(llm.model) : 'unknown model';
   const db = process.env.TURSO_DATABASE_URL ? 'turso' : 'sqlite file';
   console.log(
     `Triage API listening on http://localhost:${env.port} (LLM: ${env.llmProvider} / ${model}, DB: ${db})`,

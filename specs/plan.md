@@ -14,7 +14,7 @@ flowchart LR
     Supervisor["Supervisor<br/>(technician supervisor)"] -->|approves or edits| SPA
     SPA["Web app<br/>React + Vite"] -->|HTTPS JSON| API["Triage API<br/>Express + TypeScript"]
     API --> DB[("SQLite<br/>via Prisma")]
-    API -->|prompt + tool results| LLM["LLM provider<br/>(or fake model)"]
+    API -->|prompt + tool results| LLM["LLM provider<br/>(DevAI or Gemini)"]
 ```
 
 ### 1.2 C4 container
@@ -40,7 +40,7 @@ flowchart TB
     R --> D
     R --> P
     P --> DB[("SQLite file")]
-    L --> EXT["LLM API (or FakeLlm in tests)"]
+    L --> EXT["LLM API (or ScriptedLlm in tests)"]
 ```
 
 ### 1.3 Two architecture options considered
@@ -49,7 +49,7 @@ flowchart TB
 |---|---|---|
 | Fit to the brief | 5 views, 10 endpoints, 6 tables, 1 deploy target | same scope, more platform lock-in |
 | Setup cost for a 1-person team | one process, one file DB, no external service | managed Postgres + hosting account |
-| Agent testability | `LlmClient` interface, fake model, no network in tests | SDK couples agent to provider runtime |
+| Agent testability | `LlmClient` interface, scripted test model, no network in tests | SDK couples agent to provider runtime |
 | Offline demo | not supported: the app always calls a real provider (`devai` by default) | needs hosted DB and provider key |
 | Downside accepted | hand-written plumbing (routing, auth) | less plumbing, but heavier dependency and lock-in |
 
@@ -60,7 +60,7 @@ flowchart TB
 | ADR | Decision | Rejected option | Accepted downside | Requirements |
 |---|---|---|---|---|
 | ADR-001 | Modular monolith: Express + SQLite + Prisma | Next.js + Postgres | More hand-written wiring; single-node only | NFR-10, FR-14 |
-| ADR-002 | `LlmClient` interface with a deterministic fake for tests | Call the provider in tests | Tests prove the loop, not model quality; model quality measured separately by repeated runs | NFR-04, FR-02 |
+| ADR-002 | `LlmClient` interface with a scripted test model for tests | Call the provider in tests | Tests prove the loop, not model quality; model quality measured separately by repeated runs | NFR-04, FR-02 |
 | ADR-003 | Duplicate rule in plain code | Ask the model for duplicates | Less flexible matching; must be exact building/room/category | FR-05, NFR-03 |
 | ADR-004 | Agent output validated by Zod and checked against the DB before display | Trust model JSON | Extra code; occasional fallback to `Other` | FR-10, FR-11 |
 
@@ -136,7 +136,7 @@ export interface LlmClient {
 }
 ```
 
-- `FakeLlm` (test double only, not a selectable provider): a deterministic policy that reads the
+- `ScriptedLlm` (test double only, not a selectable provider): a deterministic policy that reads the
   ticket text, strips instruction-like sentences, classifies by keyword table, requests the four
   tools in order, then emits the suggestion JSON. Accepts a `variationSeed` so repeated runs can
   differ in wording while the decision stays stable.
@@ -216,7 +216,7 @@ reached through Prisma's libSQL driver adapter; locally the app keeps using the 
 |---|---|---|
 | Domain unit | Vitest | validation, priority, duplicate, injection stripping — exact values, deterministic |
 | Tools unit | Vitest + in-memory repos | read-only behaviour, filtering, ordering, 300-char reply |
-| Agent unit | Vitest + `FakeLlm` | 5-call cap, error fallback, technician verification, audit record |
+| Agent unit | Vitest + `ScriptedLlm` | 5-call cap, error fallback, technician verification, audit record |
 | API integration | Vitest + Supertest + in-memory repos | status codes, role access, lifecycle, override audit |
 | AI — repeated run | Vitest | 20 runs on the same ticket, category agreement ≥ 95 %, pass rate recorded |
 | AI — metamorphic | Vitest | rewording the ticket does not change category |

@@ -21,8 +21,8 @@ describe('readEnv — provider settings [FR-19]', () => {
     expect(env.llmBaseUrl).toBe('');
   });
 
-  it('rejects the removed fake provider', () => {
-    expect(() => readEnv({ LLM_PROVIDER: 'fake' })).toThrow('LLM_PROVIDER');
+  it('rejects a provider other than devai or gemini', () => {
+    expect(() => readEnv({ LLM_PROVIDER: 'openai' })).toThrow('LLM_PROVIDER');
   });
 
   it('accepts the gemini provider and reads its key, model and base url', () => {
@@ -102,11 +102,11 @@ describe('loadDotEnv [FR-19]', () => {
 
   it('never overrides a value already set in the real environment', () => {
     const file = tempEnvFile('LLM_PROVIDER=gemini\n');
-    const target: NodeJS.ProcessEnv = { LLM_PROVIDER: 'fake' };
+    const target: NodeJS.ProcessEnv = { LLM_PROVIDER: 'devai' };
 
     loadDotEnv(file, target);
 
-    expect(target.LLM_PROVIDER).toBe('fake');
+    expect(target.LLM_PROVIDER).toBe('devai');
   });
 
   it('does nothing when the file is missing', () => {

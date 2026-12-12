@@ -9,7 +9,7 @@ export interface Env {
   port: number;
   sessionSecret: string;
   llmProvider: LlmProvider;
-  /** Key for the selected provider; empty for the fake model. */
+  /** Key for the selected provider (DevAI or Gemini). */
   llmApiKey: string;
   /** Model id; empty means "use the provider default". */
   llmModel: string;

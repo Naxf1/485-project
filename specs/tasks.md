@@ -54,7 +54,7 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-05c **Done when:** each tool has tests for filtering, ordering and read-only behaviour; reply ≤ 300 chars
 
 ### T-06 Triage agent — [FR-03, FR-04, FR-10, FR-11, FR-17]
-- [x] T-06a `LlmClient` interface + `FakeLlm` deterministic policy
+- [x] T-06a `LlmClient` interface + `ScriptedLlm` deterministic policy
 - [x] T-06b `runTriage` loop with 5-call cap, Zod validation of output, error fallback
 - [x] T-06c Technician verification against the repository
 - [x] T-06d AgentRun audit record (tool calls, outcome, duration)
@@ -88,8 +88,8 @@ If a session ends, the first unchecked box is where the next session continues.
 - [x] T-11c **Done when:** tests cover request shape, the tool round trip, error mapping and provider selection, and the app runs with `LLM_PROVIDER=gemini`
 - [x] T-11d `DevaiLlm` as a second real provider: shared `OpenAiCompatibleLlm` client, `LLM_PROVIDER=devai` requires `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`, no default endpoint, no thought-signature replay
 - [x] T-11e **Done when:** `tests/unit/devai-llm.test.ts` and the provider-selection tests pass and `README` step 5b documents the DevAI settings
-- [x] T-11f DevAI becomes the only default provider: `LLM_PROVIDER` accepts `devai | gemini`, defaults to `devai`, and `fake` is no longer selectable; `FakeLlm` stays as the test double
-- [x] T-11g **Done when:** `readEnv` and `createLlm` tests cover the new default and the rejected `fake` name, the full suite passes with `FakeLlm`, and `README` + `.env.example` describe the DevAI settings
+- [x] T-11f DevAI becomes the only default provider: `LLM_PROVIDER` accepts `devai | gemini`, defaults to `devai`, and no other provider is selectable; `ScriptedLlm` is the test model only
+- [x] T-11g **Done when:** `readEnv` and `createLlm` tests cover the new default and reject unknown provider names, the full suite passes with `ScriptedLlm`, and `README` + `.env.example` describe the DevAI settings
 - [x] T-11h Agent failures show a plain reason (no endpoint or provider message); the raw error stays in the agent run and only supervisors receive it; `LLM_*` values ignore pasted quotes and spaces
 - [x] T-11i Read the model's final answer leniently (`read-answer.ts`): JSON inside text or think blocks, any capitals for category/priority, over-long reason or reply shortened, empty ids as none; unknown categories still refused and the run records why an answer was rejected
 - [x] T-11j Reporters receive only category, priority and the draft reply ("Reply to you"); reason, needsHuman, technician and duplicate go to supervisors only. Prompt says when to set needsHuman and keeps the reason under 240 characters

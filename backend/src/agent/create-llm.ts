@@ -3,8 +3,6 @@ import { DevaiLlm } from './devai-llm.js';
 import { DEFAULT_GEMINI_MODEL, GeminiLlm } from './gemini-llm.js';
 import type { LlmClient } from './llm.js';
 
-const FAKE_MODEL = 'fake-triage-v1';
-
 /**
  * Pick the model client from the environment (FR-19). DevAI is the default provider;
  * `gemini` stays available as the alternative.
@@ -18,7 +16,7 @@ export function createLlm(env: Env): LlmClient {
       );
     }
 
-    const model = env.llmModel && env.llmModel !== FAKE_MODEL ? env.llmModel : DEFAULT_GEMINI_MODEL;
+    const model = env.llmModel || DEFAULT_GEMINI_MODEL;
 
     return new GeminiLlm({
       apiKey: env.llmApiKey,

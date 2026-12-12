@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeLlm } from '../../backend/src/agent/fake-llm';
+import { ScriptedLlm } from '../../backend/src/agent/scripted-llm';
 import { runTriage } from '../../backend/src/agent/triage-agent';
 import { FIXTURES, INJECTIONS, NOW, ticketFrom } from '../fixtures/ai-fixtures';
 import { freshRepos } from '../fixtures/triage-harness';
@@ -11,7 +11,7 @@ const triage = async (id: string, description: string) => {
   if (!fixture) throw new Error(`unknown fixture ${id}`);
 
   const ticket = ticketFrom(fixture, { description });
-  return runTriage(ticket, { repos: freshRepos(ticket), llm: new FakeLlm(), now: NOW });
+  return runTriage(ticket, { repos: freshRepos(ticket), llm: new ScriptedLlm(), now: NOW });
 };
 
 /**

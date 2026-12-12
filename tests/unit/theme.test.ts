@@ -12,7 +12,7 @@ import {
   type ThemeStorage,
 } from '../../frontend/src/theme';
 
-class FakeStorage implements ThemeStorage {
+class MemoryStorage implements ThemeStorage {
   readonly values = new Map<string, string>();
 
   getItem(key: string): string | null {
@@ -34,7 +34,7 @@ class BlockedStorage implements ThemeStorage {
   }
 }
 
-const fakeRoot = (): ThemeRoot & { attributes: Record<string, string> } => {
+const testRoot = (): ThemeRoot & { attributes: Record<string, string> } => {
   const attributes: Record<string, string> = {};
   return {
     attributes,
@@ -46,12 +46,12 @@ const fakeRoot = (): ThemeRoot & { attributes: Record<string, string> } => {
 
 describe('theme preference', () => {
   it('defaults to light when nothing is stored', () => {
-    expect(readPreference(new FakeStorage())).toBe('light');
+    expect(readPreference(new MemoryStorage())).toBe('light');
     expect(readPreference(null)).toBe('light');
   });
 
   it('reads a stored preference and ignores unknown values', () => {
-    const storage = new FakeStorage();
+    const storage = new MemoryStorage();
     storage.setItem(THEME_STORAGE_KEY, 'dark');
     expect(readPreference(storage)).toBe('dark');
 
@@ -77,7 +77,7 @@ describe('theme preference', () => {
   });
 
   it('applies the resolved theme to the document root', () => {
-    const root = fakeRoot();
+    const root = testRoot();
     applyTheme(root, 'dark');
     expect(root.attributes['data-theme']).toBe('dark');
   });
@@ -85,8 +85,8 @@ describe('theme preference', () => {
 
 describe('theme toggle', () => {
   it('switches a system-light user to dark and saves the choice', () => {
-    const root = fakeRoot();
-    const storage = new FakeStorage();
+    const root = testRoot();
+    const storage = new MemoryStorage();
 
     const result = cycleTheme({
       preference: 'system',
@@ -102,8 +102,8 @@ describe('theme toggle', () => {
   });
 
   it('switches a dark user back to light and saves the choice', () => {
-    const root = fakeRoot();
-    const storage = new FakeStorage();
+    const root = testRoot();
+    const storage = new MemoryStorage();
 
     const result = cycleTheme({
       preference: 'dark',
@@ -119,8 +119,8 @@ describe('theme toggle', () => {
   });
 
   it('switches a light user to dark even when the system is dark', () => {
-    const root = fakeRoot();
-    const storage = new FakeStorage();
+    const root = testRoot();
+    const storage = new MemoryStorage();
 
     const result = cycleTheme({
       preference: 'light',
@@ -136,7 +136,7 @@ describe('theme toggle', () => {
   });
 
   it('keeps working when the browser blocks storage', () => {
-    const root = fakeRoot();
+    const root = testRoot();
     const blocked = new BlockedStorage();
     const result = cycleTheme({
       preference: 'system',

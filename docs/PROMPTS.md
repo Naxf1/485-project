@@ -49,7 +49,7 @@ Read both files fully before starting. We will build this using
    formats, agent definition, priority + duplicate rules, non-goals.
 4. Write the plan (`specs/plan.md`): architecture, database schema, API endpoints
    with role access, agent design (prompt, tools, 5-call loop, error fallback),
-   LLM behind an interface so tests can use a fake LLM, test strategy.
+   LLM behind an interface so tests can use a scripted test model, test strategy.
    Suggested stack: TypeScript + Node.js, Express, React + Vite, SQLite + Prisma,
    Zod, Vitest, Stryker.
 5. Write the tasks (`specs/tasks.md`): small tasks, each linked to a requirement

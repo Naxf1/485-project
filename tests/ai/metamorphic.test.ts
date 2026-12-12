@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeLlm } from '../../backend/src/agent/fake-llm';
+import { ScriptedLlm } from '../../backend/src/agent/scripted-llm';
 import { runTriage } from '../../backend/src/agent/triage-agent';
 import { FIXTURES, NOW, REWORDINGS, ticketFrom } from '../fixtures/ai-fixtures';
 import { freshRepos } from '../fixtures/triage-harness';
@@ -13,7 +13,7 @@ const triage = async (id: string, title: string, description: string) => {
   const ticket = ticketFrom(fixture, { title, description });
   const result = await runTriage(ticket, {
     repos: freshRepos(ticket),
-    llm: new FakeLlm(),
+    llm: new ScriptedLlm(),
     now: NOW,
   });
 

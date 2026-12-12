@@ -74,7 +74,7 @@ const KEYWORDS: Record<Exclude<Category, 'Other'>, readonly RegExp[]> = {
 };
 
 /**
- * Deterministic stand-in for the model's classification. Used by `FakeLlm` so tests
+ * Deterministic stand-in for the model's classification. Used by `ScriptedLlm` so tests
  * and the offline demo run without a provider. `noise` only breaks ties.
  */
 export function classifyCategory(text: string, noise = 0.5): Category {

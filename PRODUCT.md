@@ -21,7 +21,7 @@ The agent never writes. Every assignment is a human decision on top of a visible
 
 ## Operating Context
 
-Demo on a laptop/projector; supervisors on desktop, reporters often on phones. Runs locally with a deterministic fake model by default, or Gemini when configured. Ticket lifecycle: New → Triaged → Assigned → In progress → Resolved, or Duplicate.
+Demo on a laptop/projector; supervisors on desktop, reporters often on phones. Runs with DevAI as the model provider, or Google AI (Gemini) as the alternative. Ticket lifecycle: New → Triaged → Assigned → In progress → Resolved, or Duplicate.
 
 ## Capabilities and Constraints
 

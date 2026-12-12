@@ -23,7 +23,6 @@ connection to any real KSU system.
 
 Five steps from a fresh clone to a running app. DevAI is the only default model provider: every
 ticket submission calls it, so you need its base url, model id and key before the app will start.
-(The deterministic fake model still exists, but only as the test double — it is not selectable.)
 
 ### 1. Prerequisites
 
@@ -245,8 +244,8 @@ Recorded evidence (2026-11-17):
 - Prompt-injection fixtures: **100 %** keep the content-derived category and priority and are
   flagged `needsHuman: true`.
 
-The model is always faked in tests through the `LlmClient` interface (`FakeLlm`), so runs are
-deterministic and offline; the DevAI and Gemini adapters are tested against a stubbed `fetch`.
+Tests replace the model with a scripted test model through the `LlmClient` interface (`ScriptedLlm`),
+so runs are deterministic and need no network; the DevAI and Gemini adapters are tested against a stubbed `fetch`.
 
 ## Agent safety rules
 
@@ -287,8 +286,8 @@ An illegal transition is rejected with `409`.
 |---|---|---|
 | `PORT` | `3000` | API port |
 | `DATABASE_URL` | `file:./dev.db` | SQLite file (relative to `backend/prisma`) |
-| `LLM_PROVIDER` | `devai` | `devai` (main model) or `gemini` (alternative); there is no offline provider |
-| `LLM_MODEL` | — for devai, `gemini-3.5-flash-lite` for gemini | model id; required for `devai`; `fake-triage-v1` is ignored by the real adapters |
+| `LLM_PROVIDER` | `devai` | `devai` (main model) or `gemini` (Google AI, alternative) |
+| `LLM_MODEL` | — for devai, `gemini-3.5-flash-lite` for gemini | model id; required for `devai` |
 | `LLM_API_KEY` | — | required for both providers; never commit it |
 | `LLM_BASE_URL` | Gemini endpoint for gemini | required for `devai`; optional override for any OpenAI-compatible server |
 | `TURSO_DATABASE_URL` | — | when set, use this Turso / libSQL database instead of the SQLite file (needed on Vercel) |
@@ -301,7 +300,7 @@ backend/src/
   domain/        pure rules: validation, priority, duplicate, injection stripping
   http/          Express app, token auth, role middleware, routes
   repositories/  in-memory and Prisma implementations behind one interface
-  agent/         LlmClient, FakeLlm, GeminiLlm, DevaiLlm, prompt, read-only tools, triage loop
+  agent/         LlmClient, ScriptedLlm, GeminiLlm, DevaiLlm, prompt, read-only tools, triage loop
 frontend/src/    React + Vite: login, new ticket, my tickets, queue, review
 tests/           unit, integration, ai, fixtures
 specs/           spec, plan, tasks, traceability

@@ -25,7 +25,7 @@
 | Validation | Zod |
 | Tests | Vitest |
 | Mutation testing | Stryker (`@stryker-mutator/core` + vitest runner) |
-| LLM access | Behind our own `LlmClient` interface (fake implementation in tests) |
+| LLM access | Behind our own `LlmClient` interface (a scripted test model in tests) |
 
 ## 3. Folder structure
 
@@ -33,7 +33,7 @@
 .
 ├─ AGENTS.md              # these rules
 ├─ README.md              # install, seed, run, test
-├─ .env.example           # fake values only
+├─ .env.example           # placeholder values only
 ├─ specs/
 │  ├─ spec.md             # requirements FR-xx / NFR-xx, stories, acceptance criteria
 │  ├─ plan.md             # architecture, schema, API, agent design, test strategy
@@ -53,7 +53,7 @@
    ├─ unit/               # pure rules and tools
    ├─ integration/         # API + roles
    ├─ ai/                 # repeated-run, metamorphic, prompt-injection
-   └─ fixtures/           # synthetic tickets, technicians, fake LLM
+   └─ fixtures/           # synthetic tickets, technicians, scripted test model
 ```
 
 ## 4. Coding style
@@ -76,7 +76,7 @@
   done when its test passes and the checkbox in `specs/tasks.md` is ticked.
 - Every requirement in `specs/spec.md` must map to at least one test (see `specs/traceability.md`).
 - Tests are deterministic: fixed clock, fixed IDs, seeded fixtures, **no network**.
-- The LLM is always faked in tests through the `LlmClient` interface. A test never calls a real
+- The LLM is always replaced by the scripted test model (`ScriptedLlm`) in tests, through the `LlmClient` interface. A test never calls a real
   provider.
 - Assertions must be specific (exact values, exact error codes). A test that passes when the
   implementation is broken (a hollow test) is a defect — fix the test.
@@ -102,7 +102,7 @@ The same discipline applies to AI agents working on this repository:
 
 - Prefer read-only inspection before editing; read a file before changing it.
 - Keep each step small (a few files) and commit after every step.
-- Never commit secrets. `.env` is git-ignored; `.env.example` holds fake values only.
+- Never commit secrets. `.env` is git-ignored; `.env.example` holds placeholder values only.
 - Never push to a branch other than the working branch without asking.
 - Stop and ask the owner when the brief and `docs/PROJECT_IDEA.md` conflict, when a decision
   belongs to the owner, or when a change would deviate from the spec.

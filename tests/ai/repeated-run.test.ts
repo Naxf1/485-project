@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeLlm } from '../../backend/src/agent/fake-llm';
+import { ScriptedLlm } from '../../backend/src/agent/scripted-llm';
 import { runTriage } from '../../backend/src/agent/triage-agent';
 import { FIXTURES, NOW, ticketFrom } from '../fixtures/ai-fixtures';
 import { freshRepos } from '../fixtures/triage-harness';
@@ -16,7 +16,7 @@ interface Measurement {
 /**
  * NFR-04: the same ticket triaged 20 times must give the same category at least
  * 95 % of the time. Each run uses a fresh repo and a different `variationSeed`,
- * which only changes wording and tie-breaking in the fake model.
+ * which only changes wording and tie-breaking in the scripted test model.
  */
 async function measure(): Promise<{ results: Measurement[]; overall: number }> {
   const results: Measurement[] = [];
@@ -28,7 +28,7 @@ async function measure(): Promise<{ results: Measurement[]; overall: number }> {
       const ticket = ticketFrom(fixture);
       const result = await runTriage(ticket, {
         repos: freshRepos(ticket),
-        llm: new FakeLlm({ variationSeed: run + 1 }),
+        llm: new ScriptedLlm({ variationSeed: run + 1 }),
         now: NOW,
       });
 

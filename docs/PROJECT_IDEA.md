@@ -3,7 +3,7 @@
 **Course:** SWE 485 – Selected Topics in Software Engineering (KSU)
 **Project type:** Agent
 **Language:** TypeScript (Node.js)
-**Data:** Synthetic only (fake tickets, rooms and technicians)
+**Data:** Synthetic only (made-up tickets, rooms and technicians)
 
 ---
 
@@ -171,7 +171,7 @@ Same `building` + same `room` + same `category` + created within the **last 48 h
 | What | How we test it |
 |---|---|
 | Form validation | Normal unit tests (exact answers) |
-| Duplicate rule | Unit tests with fixed fake tickets (exact answers) |
+| Duplicate rule | Unit tests with fixed synthetic tickets (exact answers) |
 | Tools | Unit tests, a good fit for mutation testing |
 | Agent category/priority | Repeated runs on the same tickets, with a stated pass rate (M3) |
 | Partial oracle | Metamorphic test: changing only the wording of a ticket should **not** change its category |
